@@ -212,11 +212,13 @@ function chapitre(c){
   <section class="copie"><h2>${esc(c.titre)}</h2><div class="bar"><i style="width:${pc(c)}%"></i></div>
   <p class="note">Ta fiche : ${esc(c.fiche)} · ${n} question${n>1?"s":""} sue${n>1?"s":""} sur ${c.quiz.length}</p>
   <div class="row">${c.guide?`<button class="btn ${P.g[c.id]?"":"go"}" id="bG">${P.g[c.id]?"✓ ":""}Exercice guidé</button>`:""}<button class="btn ${c.guide&&!P.g[c.id]?"":"go"}" id="bQ">${Math.min(SERIE,c.quiz.length)} questions</button>
+  <button class="btn" id="bC">Questions de cours</button>
   ${rs.map(r=>`<button class="btn" data-r="${r.id}">Rédiger : ${esc(r.type.toLowerCase())}</button>`).join("")}</div>
   <p class="note">Chaque série tire d'abord les questions que tu n'as jamais vues, puis celles que tu as ratées.</p></section>`;
   $("#ret").onclick=accueil;
   if(c.guide)$("#bG").onclick=()=>guide(c);
   $("#bQ").onclick=()=>quiz(c,SERIE);
+  $("#bC").onclick=()=>cartes(c);
   app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>rediger(REDAC.find(r=>r.id===b.dataset.r)));
   window.scrollTo({top:0});
 }
@@ -278,6 +280,32 @@ function quiz(c,n){
       ch.append(b)});
   }
   q();window.scrollTo({top:0});
+}
+
+/* Questions de cours : il répond dans sa tête ou à voix basse, retourne la carte, puis dit s'il savait */
+function cartes(c){
+  P.fc=P.fc||{};
+  const all=c.quiz,list=[...mix(all.filter(x=>!P.fc[x.k])),...mix(all.filter(x=>P.fc[x.k]))].slice(0,10);
+  let i=0,sus=0,arevoir=[];
+  app.innerHTML=`<button class="retour" id="ret">← ${esc(c.titre)}</button><section class="copie" id="fc"></section>`;
+  $("#ret").onclick=()=>chapitre(c);
+  function carte(){
+    const box=$("#fc"),N=list.length,p=Math.round(i/N*100);
+    if(i>=N){
+      box.innerHTML=`<div class="bar"><i style="width:100%"></i></div><div class="bravo">${sus} sur ${N} sues sans aide.</div>
+       ${arevoir.length?`<p>À relire sur ta fiche (${esc(c.fiche)}) :</p><ul class="recap">${arevoir.map(q=>`<li>${esc(q)}</li>`).join("")}</ul><p class="note">Elles reviendront en premier la prochaine fois.</p>`:"<p>Tout su.</p>"}
+       <div class="row"><button class="btn go" id="re">D'autres questions</button><button class="btn" id="vC">Retour au chapitre</button></div>`;
+      $("#re").onclick=()=>cartes(c);$("#vC").onclick=()=>chapitre(c);return}
+    const x=list[i];
+    box.innerHTML=`<div class="bar"><i style="width:${p}%"></i></div><p class="note">Question de cours ${i+1} sur ${N} · réponds dans ta tête ou à voix basse</p>
+     <h3>${esc(x.q)}</h3><div class="row"><button class="btn go" id="voir">Voir la réponse</button></div><div id="rep"></div>`;
+    $("#voir").onclick=()=>{$("#voir").parentElement.hidden=true;
+      $("#rep").innerHTML=`<p class="fb ok">${esc(x.choix[x.bonne])}</p><p>${esc(x.ex)}</p>${x.coeur?`<p class="coeur">Par cœur : ${esc(x.coeur)}</p>`:""}
+       <div class="row"><button class="btn go" id="oui">Je savais</button><button class="btn" id="non">À revoir</button></div>`;
+      $("#oui").onclick=()=>{P.fc[x.k]=1;save();sus++;i++;carte()};
+      $("#non").onclick=()=>{delete P.fc[x.k];save();arevoir.push(x.q);i++;carte()};$("#oui").focus()};
+  }
+  carte();window.scrollTo({top:0});
 }
 
 /* Rédiger : préparer le plan en touchant, écrire sur la feuille avec un minuteur, puis se corriger avec la grille */
