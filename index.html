@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Trouve par toi-même</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE : calme et direct, pour un élève de 3e qui révise seul.
+   IDEA : une copie à petits carreaux ; chaque étape est une question, on touche la réponse.
+   PICTURE : l'exercice lui-même, qui se déroule étape par étape.
+   COLOUR and TYPE : bleu pour les titres, vert pour ce qui est trouvé, rouge pour l'erreur et le par-cœur ; Atkinson Hyperlegible.
+   LAYOUT : une colonne ; accueil = la liste des chapitres, puis un chapitre à la fois. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef2f6,#0f141c);--paper:light-dark(#fff,#171e29);--ink:light-dark(#18212f,#e6ebf2);--soft:light-dark(#5a6678,#9aa6b8);
+  --grid:light-dark(#dde8f3,#1d2735);--rule:light-dark(#c8d3df,#2c3848);
+  --blue:light-dark(#2e4a8a,#9db6f0);--bluebg:light-dark(#e8eefb,#1c2740);
+  --ok:light-dark(#1d7a46,#5fd394);--okbg:light-dark(#e6f5ec,#13291d);--bad:light-dark(#c0262d,#ff7a7f);--badbg:light-dark(#fbeaea,#2e1719);
+  --body:"Atkinson Hyperlegible",system-ui,sans-serif;--hand:"Caveat","Bradley Hand",cursive}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip}
+.wrap{max-width:780px;margin:0 auto;padding:20px max(16px,4vw) 56px;display:grid;gap:16px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0;color:var(--blue);text-wrap:balance}
+h1 em{font-family:var(--hand);font-style:normal;font-size:1.15em}
+h2{font-size:22px;margin:0;color:var(--blue)}h3{font-size:19px;margin:0}
+.lead{margin:4px 0 0;color:var(--soft);max-width:60ch}
+.copie{background:var(--paper);border-radius:16px;border:1px solid var(--rule);padding:clamp(16px,3vw,24px);display:grid;gap:14px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mat{display:grid;gap:8px}.mat h2{font-size:18px}
+.chap{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;text-align:start;min-height:56px;width:100%;background:var(--paper);border:1.5px solid var(--rule);border-radius:12px;padding:10px 14px}
+.chap small{color:var(--soft);grid-column:1/-1}
+.pc{font-weight:700;color:var(--ok);white-space:nowrap}
+.btn{min-height:46px;border-radius:12px;border:1.5px solid var(--rule);background:var(--paper);padding:8px 16px}
+.btn.go{background:var(--blue);border-color:var(--blue);color:var(--paper);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.retour{background:none;border:0;color:var(--blue);font-weight:700;padding:8px 0;min-height:44px;justify-self:start}
+.enonce{background:var(--bluebg);border-radius:12px;padding:12px 16px;font-weight:700}
+.etape{display:grid;gap:10px;border-top:1px dashed var(--rule);padding-top:12px}
+.num{font-family:var(--hand);font-size:24px;color:var(--blue);line-height:1}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choice{min-height:46px;border-radius:12px;border:1.5px solid var(--rule);background:var(--paper);padding:8px 14px;text-align:start}
+.choice.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.choice.non{background:var(--badbg);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.choice:disabled{cursor:default}
+.fb{margin:0;padding:8px 12px;border-radius:10px}.fb.non{background:var(--badbg)}.fb.ok{background:var(--okbg);color:var(--ok);font-weight:700}
+.indice{font-weight:700;color:var(--blue)}.indice::before{content:"Indice : ";font-family:var(--hand);font-size:1.3em}
+.coeur{color:var(--bad);font-weight:700}
+.bravo{background:var(--okbg);color:var(--ok);border-radius:12px;padding:12px 16px;font-weight:700}
+.bar{height:12px;border-radius:99px;background:var(--grid);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.note{font-size:14px;color:var(--soft);margin:0}
+.recap{margin:0;padding-left:1.2em}
+.plan{background:var(--bluebg);border-radius:12px;padding:12px 16px}.plan ol{margin:6px 0 0;padding-left:1.3em}
+.chrono{font-size:28px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;min-width:4.5em}.chrono.fini{color:var(--bad);font-size:20px}
+.modele{background:var(--paper);border:1.5px solid var(--rule);border-radius:12px;padding:4px 16px}
+.grille{display:grid;gap:8px}.grille label{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;min-height:44px;background:var(--paper);border:1.5px solid var(--rule);border-radius:10px;padding:6px 12px;cursor:pointer}
+.grille input{width:22px;height:22px}.grille b{color:var(--ok);white-space:nowrap}
+</style></head>
+<body><div class="wrap" id="app"></div>
+<script src="chapitres.js"></script>
+<script src="questions-plus.js"></script>
+<script src="redaction.js"></script>
+<script>
+{
+/* Le contenu. Pour ajouter un chapitre, copier un bloc { … } et le remplir.
+   Dans chaque étape, la bonne réponse a ok:true ; chaque mauvaise réponse a son explication (fb). */
+const CH=[
+{id:"m09",mat:"Maths",titre:"Calcul littéral",fiche:"Maths 09",
+ guide:{enonce:"Développer et réduire A = (2x + 3)(x − 4).",etapes:[
+  {q:"Quelle règle utiliser ?",choix:[{t:"La double distributivité",ok:true},{t:"Une identité remarquable",fb:"Une identité remarquable demande deux fois la même parenthèse, ou (a + b)(a − b). Ici, les deux parenthèses sont différentes."},{t:"Factoriser",fb:"Factoriser, c'est l'inverse : on transforme une somme en produit. Ici on doit enlever les parenthèses."}],ok:"Chaque terme de la première parenthèse multiplie chaque terme de la deuxième : 4 produits."},
+  {q:"Premier produit : 2x × x = ?",choix:[{t:"2x²",ok:true},{t:"2x",fb:"x × x ne fait pas x : c'est x²."},{t:"3x",fb:"On multiplie, on n'additionne pas : 2 × 1 = 2, et x × x = x²."}]},
+  {q:"Deuxième produit : 2x × (−4) = ?",choix:[{t:"−8x",ok:true},{t:"8x",fb:"Plus fois moins donne moins."},{t:"−2x",fb:"On multiplie 2 par 4, on ne soustrait pas."}]},
+  {q:"Avec le 3 : 3 × x puis 3 × (−4), ça donne ?",choix:[{t:"3x − 12",ok:true},{t:"3x + 12",fb:"3 × (−4) : plus fois moins donne moins."},{t:"3x − 1",fb:"3 × 4 = 12, ce n'est pas une soustraction."}]},
+  {q:"Il reste à réduire A = 2x² − 8x + 3x − 12. Résultat ?",choix:[{t:"A = 2x² − 5x − 12",ok:true},{t:"A = 2x² − 11x − 12",fb:"−8x + 3x : on part de −8 et on avance de 3. On arrive à −5, pas −11."},{t:"A = 2x² + 5x − 12",fb:"−8 + 3 est négatif : on a moins de 3 que de 8."}]}],
+  fin:"A = 2x² − 5x − 12. Réflexe de ta fiche : une étape par ligne, A = au début de chaque ligne."},
+ quiz:[
+  {q:"(x + 5)² = ?",choix:["x² + 10x + 25","x² + 25","x² + 5x + 25"],bonne:0,indice:"(a + b)² = a² + 2ab + b². Qui est a, qui est b ?",ex:"Avec a = x et b = 5 : x² + 2 × x × 5 + 25 = x² + 10x + 25. Oublier le double produit 2ab est le piège classique.",coeur:"(a + b)² = a² + 2ab + b²"},
+  {q:"Factoriser 6x + 9.",choix:["3(2x + 3)","6(x + 9)","3(2x + 9)"],bonne:0,indice:"Quel nombre divise à la fois 6 et 9 ?",ex:"3 divise 6 et 9 : 6x = 3 × 2x et 9 = 3 × 3, donc 3(2x + 3). Pour vérifier, on redéveloppe."},
+  {q:"x² − 49 = ?",choix:["(x − 7)(x + 7)","(x − 7)²","(x − 49)(x + 1)"],bonne:0,indice:"49, c'est un carré : lequel ? Et a² − b², ça se factorise comment ?",ex:"49 = 7², donc x² − 7² = (x − 7)(x + 7).",coeur:"a² − b² = (a − b)(a + b)"},
+  {q:"Réduire 3x − 5 + 2x + 8.",choix:["5x + 3","5x − 3","8x"],bonne:0,indice:"On range ensemble les x, puis ensemble les nombres seuls.",ex:"3x + 2x = 5x et −5 + 8 = 3, donc 5x + 3. On ne mélange jamais les x et les nombres seuls."},
+  {q:"Pour prouver que (n + 1)² − n² = 2n + 1 pour tous les nombres n, on…",choix:["développe et réduit avec la lettre n","teste avec n = 3","teste avec plusieurs nombres"],bonne:0,indice:"Des exemples suffisent-ils pour dire « pour tous les nombres » ?",ex:"Des exemples ne prouvent rien pour tous les nombres. Il faut calculer avec la lettre : n² + 2n + 1 − n² = 2n + 1."}]},
+
+{id:"m15",mat:"Maths",titre:"Théorème de Thalès",fiche:"Maths 15",
+ guide:{enonce:"ABC est un triangle. M est sur [AB], N est sur [AC], et (MN) est parallèle à (BC). AM = 3 cm, AB = 5 cm, AC = 10 cm. Calculer AN.",etapes:[
+  {q:"Qu'est-ce qui permet d'utiliser Thalès ?",choix:[{t:"(MN) et (BC) sont parallèles",ok:true},{t:"Le triangle est rectangle",fb:"Ça, c'est pour Pythagore. Rien ne dit ici que le triangle est rectangle."},{t:"AM est plus petit que AB",fb:"Ce n'est pas une condition. Cherche ce que l'énoncé dit sur les droites."}],ok:"Avec A, M, B alignés, A, N, C alignés et deux droites parallèles, on peut utiliser Thalès."},
+  {q:"Quelle égalité écrire ?",choix:[{t:"AM/AB = AN/AC = MN/BC",ok:true},{t:"AM/AB = AC/AN",fb:"Les rapports doivent aller dans le même sens : le petit triangle en haut, le grand en bas, à chaque fois."},{t:"AB/AM = AN/AC",fb:"Un rapport est retourné : petit sur grand d'un côté, grand sur petit de l'autre. Il faut le même sens partout."}]},
+  {q:"On remplace par les valeurs connues. Ça donne ?",choix:[{t:"3/5 = AN/10",ok:true},{t:"5/3 = AN/10",fb:"AM/AB : AM est en haut. AM = 3."},{t:"3/10 = AN/5",fb:"AM va avec AB (le côté sur la même droite), pas avec AC."}]},
+  {q:"Donc AN = ?",choix:[{t:"10 × 3 ÷ 5 = 6 cm",ok:true},{t:"5 × 3 ÷ 10 = 1,5 cm",fb:"Produit en croix : AN = AC × AM ÷ AB. Vérifie quel nombre est à côté de AN."},{t:"10 × 5 ÷ 3 ≈ 16,7 cm",fb:"AN est sur [AC], donc plus petit que AC = 10 cm. Ton résultat ne peut pas convenir."}]}],
+  fin:"AN = 6 cm. Réflexe : vérifier que le résultat est plausible (AN plus petit que AC)."},
+ quiz:[
+  {q:"Le théorème de Thalès sert à calculer…",choix:["une longueur","un angle","une aire"],bonne:0,indice:"Dans les rapports de Thalès, qu'est-ce qu'il y a : des cm, des degrés ou des cm² ?",ex:"Thalès donne des longueurs, grâce à des rapports égaux."},
+  {q:"La réciproque de Thalès sert à prouver que deux droites sont…",choix:["parallèles","perpendiculaires","sécantes en A"],bonne:0,indice:"Dans le théorème, quelle information sur les droites est donnée au départ ?",ex:"Le théorème part de droites parallèles pour calculer. La réciproque part des rapports pour prouver que les droites sont parallèles."},
+  {q:"A, M, B alignés et A, N, C alignés dans le même ordre. AM/AB = 0,4 et AN/AC = 0,4. Donc…",choix:["(MN) est parallèle à (BC)","(MN) est perpendiculaire à (BC)","on ne peut rien dire"],bonne:0,indice:"Les deux rapports sont-ils égaux ?",ex:"Rapports égaux et points dans le même ordre : d'après la réciproque de Thalès, les droites sont parallèles."},
+  {q:"Si AM/AB = 0,4 et AN/AC = 0,45, alors…",choix:["(MN) et (BC) ne sont pas parallèles","(MN) et (BC) sont parallèles","on ne sait pas"],bonne:0,indice:"Si les droites étaient parallèles, que diraient les rapports ?",ex:"Si elles étaient parallèles, les rapports seraient égaux. Ils ne le sont pas, donc elles ne sont pas parallèles : c'est la contraposée."},
+  {q:"Dans la configuration « papillon »…",choix:["les deux triangles sont opposés par le sommet","les deux triangles sont l'un dans l'autre","il faut un angle droit"],bonne:0,indice:"Regarde le dessin de ta fiche : où se trouve le point A par rapport aux deux triangles ?",ex:"Dans le papillon, les deux triangles se touchent par le sommet A. Thalès s'écrit de la même façon."}]},
+
+{id:"m11",mat:"Maths",titre:"Vitesse et heures décimales",fiche:"Maths 11 et 13, Physique-chimie 10",
+ guide:{enonce:"Un TER parcourt 120 km en 1 h 15 min. Calculer sa vitesse moyenne en km/h, puis en m/s.",etapes:[
+  {q:"Quelle formule ?",choix:[{t:"v = d ÷ t",ok:true},{t:"v = d × t",fb:"d × t donnerait des km × h : ce n'est pas une vitesse. Une vitesse, ce sont des km PAR heure."},{t:"v = t ÷ d",fb:"Ça donnerait des heures par km. On veut des km par heure : la distance en haut."}]},
+  {q:"1 h 15 min, en heures décimales, c'est…",choix:[{t:"1,25 h",ok:true},{t:"1,15 h",fb:"Une heure fait 60 minutes, pas 100. 15 minutes, c'est 15 sur 60."},{t:"1,5 h",fb:"1,5 h, c'est 1 h 30 min. Ici, il n'y a que 15 minutes."}],ok:"15 ÷ 60 = 0,25 : un quart d'heure."},
+  {q:"v = 120 ÷ 1,25 = ?",choix:[{t:"96 km/h",ok:true},{t:"150 km/h",fb:"150 × 1,25 = 187,5 : ça ne retombe pas sur 120. Refais la division."},{t:"104,3 km/h",fb:"Ce résultat vient de 120 ÷ 1,15 : la durée n'est pas bien convertie."}]},
+  {q:"Et en m/s ?",choix:[{t:"96 ÷ 3,6 ≈ 26,7 m/s",ok:true},{t:"96 × 3,6 = 345,6 m/s",fb:"En m/s, le nombre devient plus petit : on divise par 3,6."},{t:"96 ÷ 10 = 9,6 m/s",fb:"Le nombre magique, c'est 3,6 (3 600 s dans une heure, 1 000 m dans un km)."}]},
+  {q:"Quelle phrase de réponse ?",choix:[{t:"La vitesse moyenne du TER est de 96 km/h, soit environ 26,7 m/s.",ok:true},{t:"96",fb:"Il manque l'unité et la phrase : la 4e ligne de ta méthode."},{t:"v = 96",fb:"C'est la 3e ligne. La 4e est une phrase qui répond à la question, avec l'unité."}]}],
+  fin:"Les quatre lignes : la formule, les valeurs, le résultat avec l'unité, la phrase."},
+ quiz:[
+  {q:"45 min, en heures, c'est…",choix:["0,75 h","0,45 h","0,7 h"],bonne:0,indice:"45 sur 60 : combien de quarts d'heure ?",ex:"45 ÷ 60 = 0,75 : trois quarts d'heure."},
+  {q:"36 km/h, en m/s, c'est…",choix:["10 m/s","129,6 m/s","3,6 m/s"],bonne:0,indice:"Des km/h vers des m/s : on multiplie ou on divise par 3,6 ?",ex:"36 ÷ 3,6 = 10 m/s.",coeur:"km/h → m/s : ÷ 3,6 · m/s → km/h : × 3,6"},
+  {q:"Pour trouver une distance, on utilise…",choix:["d = v × t","d = v ÷ t","d = t ÷ v"],bonne:0,indice:"À 50 km/h pendant 2 h, combien de km ?",ex:"50 × 2 = 100 km : la distance, c'est vitesse × temps."},
+  {q:"Une voiture roule 2 h 30 min à 90 km/h. Distance ?",choix:["225 km","207 km","180 km"],bonne:0,indice:"2 h 30 min, c'est 2,30 h ou 2,5 h ?",ex:"2 h 30 = 2,5 h, et 90 × 2,5 = 225 km. 207 km vient de l'erreur 2,30 h."},
+  {q:"30 min, en heures, c'est…",choix:["0,5 h","0,3 h","0,30 h"],bonne:0,indice:"30 minutes, c'est quelle part d'une heure ?",ex:"30 minutes, c'est une demi-heure : 0,5 h."}]},
+
+{id:"pc16",mat:"Physique-chimie",titre:"La loi d'Ohm",fiche:"Physique-chimie 16",
+ guide:{enonce:"Une résistance R = 220 Ω est traversée par un courant d'intensité I = 0,05 A. Calculer la tension U à ses bornes.",etapes:[
+  {q:"Quelle formule ?",choix:[{t:"U = R × I",ok:true},{t:"U = R ÷ I",fb:"La loi d'Ohm est un produit : U égale R fois I."},{t:"U = I ÷ R",fb:"La loi d'Ohm est un produit : U égale R fois I."}]},
+  {q:"Les unités sont-elles bonnes ?",choix:[{t:"Oui : des ohms et des ampères donnent des volts",ok:true},{t:"Non, il faut I en mA",fb:"La formule marche avec des ampères. 0,05 A est déjà en ampères."},{t:"Non, il faut R en kΩ",fb:"La formule marche avec des ohms. 220 Ω est déjà en ohms."}]},
+  {q:"U = 220 × 0,05 = ?",choix:[{t:"11 V",ok:true},{t:"4 400 V",fb:"Multiplier par 0,05 rend le nombre plus petit, pas plus grand."},{t:"0,000 23 V",fb:"Ça, c'est 0,05 ÷ 220. On multiplie."}]},
+  {q:"Quelle phrase de réponse ?",choix:[{t:"La tension aux bornes de la résistance est de 11 V.",ok:true},{t:"U = 11",fb:"Il manque l'unité, et la phrase de la 4e ligne."},{t:"11 V",fb:"L'unité est là. Il manque la phrase qui répond à la question."}]}],
+  fin:"U = R × I. Les quatre lignes : formule, valeurs, résultat avec unité, phrase."},
+ quiz:[
+  {q:"L'unité de la résistance est…",choix:["l'ohm (Ω)","le volt (V)","l'ampère (A)"],bonne:0,indice:"Volt pour la tension, ampère pour l'intensité… et pour R ?",ex:"R en ohms (Ω), U en volts (V), I en ampères (A).",coeur:"U en V · R en Ω · I en A"},
+  {q:"Pour calculer I, connaissant U et R…",choix:["I = U ÷ R","I = U × R","I = R ÷ U"],bonne:0,indice:"Pars de U = R × I. Comment isoler I ?",ex:"U = R × I, donc I = U ÷ R."},
+  {q:"250 mA, en ampères, c'est…",choix:["0,25 A","2,5 A","25 A"],bonne:0,indice:"Combien de mA dans 1 A ?",ex:"1 A = 1 000 mA, donc 250 mA = 0,25 A."},
+  {q:"Si R double et que I ne change pas, U…",choix:["double","est divisée par deux","ne change pas"],bonne:0,indice:"U = R × I : que devient un produit quand un facteur double ?",ex:"U est proportionnelle à R quand I ne change pas : U double."},
+  {q:"La caractéristique U(I) d'un conducteur ohmique est…",choix:["une droite qui passe par l'origine","une courbe qui monte de plus en plus vite","une droite horizontale"],bonne:0,indice:"U = R × I, c'est une situation de proportionnalité. À quoi ressemble son graphique ?",ex:"Proportionnalité : une droite qui passe par l'origine."}]},
+
+{id:"pc03",mat:"Physique-chimie",titre:"La masse volumique",fiche:"Physique-chimie 03",
+ guide:{enonce:"Un petit objet a une masse de 54 g et un volume de 20 mL. Calculer sa masse volumique. Va-t-il couler dans l'eau ?",etapes:[
+  {q:"Quelle formule ?",choix:[{t:"ρ = m ÷ V",ok:true},{t:"ρ = m × V",fb:"Une masse volumique, ce sont des grammes PAR mL : on divise."},{t:"ρ = V ÷ m",fb:"La masse en haut : des grammes par mL."}]},
+  {q:"ρ = 54 ÷ 20 = ?",choix:[{t:"2,7 g/mL",ok:true},{t:"1 080 g/mL",fb:"Ça, c'est 54 × 20. On divise."},{t:"0,37 g/mL",fb:"Ça, c'est 20 ÷ 54 : la masse va en haut."}]},
+  {q:"L'eau a une masse volumique de 1 g/mL. Donc l'objet…",choix:[{t:"coule, car 2,7 est plus grand que 1",ok:true},{t:"flotte, car 2,7 est plus grand que 1",fb:"Plus dense que l'eau, ça descend. C'est ce qui est moins dense qui flotte."},{t:"on ne peut pas savoir",fb:"On peut : on compare sa masse volumique à celle de l'eau."}]}],
+  fin:"ρ = 2,7 g/mL, plus que l'eau : il coule. (C'est la masse volumique de l'aluminium.)"},
+ quiz:[
+  {q:"1 mL = ?",choix:["1 cm³","1 L","1 g"],bonne:0,indice:"Un mL est un volume. Quel autre volume a la même taille ?",ex:"1 mL = 1 cm³. Et pour l'eau, 1 mL pèse 1 g, mais un gramme n'est pas un volume.",coeur:"1 mL = 1 cm³ · 1 L = 1 000 mL"},
+  {q:"Une autre unité de masse volumique est…",choix:["le kg/m³","le kg × m³","le m³/kg"],bonne:0,indice:"Une masse PAR volume.",ex:"Masse divisée par volume : kg/m³ ou g/mL."},
+  {q:"L'huile (0,92 g/mL) versée sur l'eau…",choix:["flotte","coule","se mélange toujours"],bonne:0,indice:"0,92 est-il plus petit ou plus grand que 1 ?",ex:"0,92 < 1 : l'huile est moins dense que l'eau, elle reste au-dessus."},
+  {q:"Quelle est la masse de 2 L d'eau ?",choix:["2 kg","20 kg","200 g"],bonne:0,indice:"1 mL d'eau pèse 1 g. Combien de mL dans 2 L ?",ex:"2 L = 2 000 mL, donc 2 000 g = 2 kg."},
+  {q:"Pour mesurer le volume d'un caillou…",choix:["on le plonge dans une éprouvette d'eau et on lit la hausse","on le pèse","on mesure sa longueur"],bonne:0,indice:"Quand tu entres dans un bain, que fait le niveau de l'eau ?",ex:"Le niveau monte du volume du caillou : on lit la différence sur l'éprouvette."}]},
+
+{id:"f04",mat:"Français",titre:"Les figures de style",fiche:"Français 04",
+ guide:{enonce:"« Ses yeux étaient deux lacs tranquilles. » Identifier la figure de style et son effet.",etapes:[
+  {q:"Qu'est-ce qui est rapproché de quoi ?",choix:[{t:"Les yeux et des lacs",ok:true},{t:"Les lacs et la tranquillité",fb:"Cherche les deux choses différentes que la phrase rapproche : une partie du corps et un paysage."},{t:"Rien n'est rapproché",fb:"Des yeux ne sont pas vraiment des lacs : la phrase les rapproche."}]},
+  {q:"Y a-t-il un outil de comparaison (comme, tel, pareil à…) ?",choix:[{t:"Non, aucun",ok:true},{t:"Oui, « étaient »",fb:"« Être » n'est pas un outil de comparaison : il dit que les yeux SONT des lacs."},{t:"Oui, « deux »",fb:"« Deux » est un nombre, pas un outil de comparaison."}]},
+  {q:"Alors, quelle figure ?",choix:[{t:"Une métaphore",ok:true},{t:"Une comparaison",fb:"Une comparaison a un outil (comme, tel…). Ici, il n'y en a pas."},{t:"Une personnification",fb:"Une personnification donne des traits humains à une chose. Ici, c'est l'inverse : des yeux deviennent un paysage."}]},
+  {q:"Quel effet ?",choix:[{t:"On imagine des yeux calmes, profonds et clairs",ok:true},{t:"La phrase est plus longue",fb:"L'effet porte sur ce que le lecteur imagine ou ressent, pas sur la longueur."},{t:"Ça fait joli",fb:"Trop vague pour le brevet : dis CE QUE l'image fait voir des yeux."}]}],
+  fin:"Ta méthode : citer, nommer (métaphore), expliquer l'effet (des yeux calmes et profonds)."},
+ quiz:[
+  {q:"« La ville dort. »",choix:["Personnification","Comparaison","Hyperbole"],bonne:0,indice:"Une ville peut-elle vraiment dormir ? Qui dort, d'habitude ?",ex:"Dormir est une action humaine prêtée à une ville : personnification."},
+  {q:"« Il est fort comme un bœuf. »",choix:["Comparaison","Métaphore","Litote"],bonne:0,indice:"Y a-t-il un petit mot qui compare ?",ex:"« Comme » est un outil de comparaison : c'est une comparaison."},
+  {q:"« Je meurs de faim. »",choix:["Hyperbole","Euphémisme","Antithèse"],bonne:0,indice:"Est-ce vrai, ou est-ce exagéré ?",ex:"On exagère pour insister : hyperbole."},
+  {q:"« Ce n'est pas mauvais », pour dire que c'est très bon.",choix:["Litote","Hyperbole","Oxymore"],bonne:0,indice:"On en dit plus ou moins que ce qu'on pense ?",ex:"Dire moins pour faire comprendre plus : litote."},
+  {q:"« Un silence assourdissant. »",choix:["Oxymore","Comparaison","Personnification"],bonne:0,indice:"Un silence peut-il assourdir ? Les deux mots vont-ils ensemble ?",ex:"Deux mots contraires collés l'un à l'autre : oxymore.",coeur:"Oxymore = deux mots contraires côte à côte"}]},
+
+{id:"hg04",mat:"Histoire-Géo-EMC",titre:"Régimes totalitaires et Front populaire",fiche:"Histoire-Géo-EMC 04",
+ quiz:[
+  {q:"Hitler arrive au pouvoir en Allemagne en…",choix:["1933","1923","1939"],bonne:0,indice:"C'est quelques années après la crise de 1929, et avant la guerre.",ex:"Il est nommé chancelier en janvier 1933.",coeur:"1933 : Hitler au pouvoir"},
+  {q:"Un régime totalitaire…",choix:["contrôle toute la société, jusqu'à la vie privée","laisse les partis s'opposer librement","organise des élections libres"],bonne:0,indice:"Le mot « total » est dans « totalitaire ».",ex:"Parti unique, chef tout-puissant, propagande, terreur : l'État veut tout contrôler."},
+  {q:"Qui dirige l'URSS dans les années 1930 ?",choix:["Staline","Lénine","Mussolini"],bonne:0,indice:"Lénine meurt en 1924 ; Mussolini dirige l'Italie.",ex:"Staline dirige l'URSS de la fin des années 1920 à 1953."},
+  {q:"Le Front populaire gouverne la France à partir de…",choix:["1936","1929","1940"],bonne:0,indice:"C'est l'année des premiers congés payés.",ex:"Victoire aux élections de 1936, avec Léon Blum.",coeur:"1936 : Front populaire, congés payés"},
+  {q:"Les accords et lois de 1936 donnent aux ouvriers…",choix:["deux semaines de congés payés et la semaine de 40 heures","le droit de vote","la retraite à 60 ans"],bonne:0,indice:"Pense aux premières vacances au bord de la mer.",ex:"15 jours de congés payés et la semaine de 40 heures."}]}
+];
+
+/* Les chapitres des autres fichiers, les questions en plus, les sujets à rédiger */
+CH.push(...(window.CH_PLUS||[]));
+for(const [id,qs] of Object.entries(window.Q_PLUS||{})){const c=CH.find(x=>x.id===id);if(c)c.quiz.push(...qs)}
+const REDAC=window.REDAC||[];
+const ORDRE=["Maths","Français","Histoire-Géo-EMC","Physique-chimie","SVT","Technologie","Anglais","Espagnol"];
+const num=f=>parseInt((f.match(/\d+/)||["99"])[0],10);
+CH.sort((a,b)=>ORDRE.indexOf(a.mat)-ORDRE.indexOf(b.mat)||num(a.fiche)-num(b.fiche));
+CH.forEach(c=>c.quiz.forEach((x,k)=>x.k=c.id+"-"+k));
+const SERIE=5;
+
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const store={get(){try{return JSON.parse(localStorage.getItem("tpt-auto2"))||{}}catch(e){return {}}},set(v){try{localStorage.setItem("tpt-auto2",JSON.stringify(v))}catch(e){}}};
+let P=store.get();P.su=P.su||{};P.vu=P.vu||{};P.g=P.g||{};P.r=P.r||{};
+const save=()=>store.set(P);
+const smooth=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
+const app=$("#app");
+
+/* Progression : une question est « sue » quand elle a été trouvée du premier coup au moins une fois */
+const sues=c=>c.quiz.filter(x=>P.su[x.k]).length;
+function pc(c){const q=sues(c)/c.quiz.length;return Math.round(c.guide?(P.g[c.id]?30:0)+q*70:q*100)}
+/* Une série : d'abord les questions jamais vues, puis celles ratées, puis le reste */
+function tirer(qs,n){
+  const jamais=mix(qs.filter(x=>!P.vu[x.k])),ratees=mix(qs.filter(x=>P.vu[x.k]&&!P.su[x.k])),autres=mix(qs.filter(x=>P.su[x.k]));
+  return [...jamais,...ratees,...autres].slice(0,n);
+}
+
+function accueil(){
+  const mats=ORDRE.filter(m=>CH.some(c=>c.mat===m));
+  app.innerHTML=`<header><h1>Trouve par <em>toi-même</em></h1><p class="lead">Choisis un chapitre. On ne te donne pas la réponse : chaque étape est une question, tu touches ta réponse. Si tu te trompes, on t'explique pourquoi, et tu réessaies. Chaque jour, de nouvelles questions.</p></header>
+  ${REDAC.length?`<section class="mat"><h2>Rédiger comme au brevet</h2><p class="note">Développements construits et réponses rédigées : on prépare le plan ensemble, tu écris sur ta feuille, puis tu compares avec le corrigé.</p>${REDAC.map(r=>`<button class="chap" data-r="${r.id}"><strong>${esc(r.titre)}</strong><span class="pc">${P.r[r.id]!=null?esc(P.r[r.id])+" / "+r.grille.reduce((s,g)=>s+g[1],0):""}</span><small>${esc(r.type)} · ${esc(r.mat)} · ${r.temps} min</small></button>`).join("")}</section>`:""}
+  ${mats.map(m=>{const cs=CH.filter(c=>c.mat===m),tot=cs.reduce((s,c)=>s+c.quiz.length,0);return `<section class="mat"><h2>${esc(m)}</h2>
+   ${cs.map(c=>`<button class="chap" data-id="${c.id}"><strong>${esc(c.titre)}</strong><span class="pc">${pc(c)} %</span><small>Ta fiche : ${esc(c.fiche)} · ${c.quiz.length} questions</small></button>`).join("")}
+   ${cs.length>1?`<button class="btn" data-mix="${esc(m)}">Mélange de ${esc(m)} : 10 questions tirées dans ${tot}</button>`:""}</section>`}).join("")}
+  <p class="note">Tes résultats restent sur cet appareil.</p>`;
+  app.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>chapitre(CH.find(c=>c.id===b.dataset.id)));
+  app.querySelectorAll("[data-mix]").forEach(b=>b.onclick=()=>{const m=b.dataset.mix;const qs=CH.filter(c=>c.mat===m).flatMap(c=>c.quiz.map(x=>({...x,src:c})));quiz({id:"mix",mat:m,titre:"Mélange de "+m,fiche:"plusieurs fiches",quiz:qs},10)});
+  app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>rediger(REDAC.find(r=>r.id===b.dataset.r)));
+  window.scrollTo({top:0});
+}
+
+function chapitre(c){
+  const rs=REDAC.filter(r=>r.chap===c.id),n=sues(c);
+  app.innerHTML=`<button class="retour" id="ret">← Tous les chapitres</button>
+  <section class="copie"><h2>${esc(c.titre)}</h2><div class="bar"><i style="width:${pc(c)}%"></i></div>
+  <p class="note">Ta fiche : ${esc(c.fiche)} · ${n} question${n>1?"s":""} sue${n>1?"s":""} sur ${c.quiz.length}</p>
+  <div class="row">${c.guide?`<button class="btn ${P.g[c.id]?"":"go"}" id="bG">${P.g[c.id]?"✓ ":""}Exercice guidé</button>`:""}<button class="btn ${c.guide&&!P.g[c.id]?"":"go"}" id="bQ">${Math.min(SERIE,c.quiz.length)} questions</button>
+  ${rs.map(r=>`<button class="btn" data-r="${r.id}">Rédiger : ${esc(r.type.toLowerCase())}</button>`).join("")}</div>
+  <p class="note">Chaque série tire d'abord les questions que tu n'as jamais vues, puis celles que tu as ratées.</p></section>`;
+  $("#ret").onclick=accueil;
+  if(c.guide)$("#bG").onclick=()=>guide(c);
+  $("#bQ").onclick=()=>quiz(c,SERIE);
+  app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>rediger(REDAC.find(r=>r.id===b.dataset.r)));
+  window.scrollTo({top:0});
+}
+
+/* Des étapes à toucher, utilisées par l'exercice guidé et par la préparation d'une rédaction */
+function etapes(box,list,fin){
+  let i=0;
+  (function suivante(){
+    if(i>=list.length){fin();return}
+    const e=list[i],d=document.createElement("div");d.className="etape";
+    d.innerHTML=`<div><span class="num">Étape ${i+1}</span></div><h3>${esc(e.q)}</h3><div class="choices"></div><div class="out"></div>`;
+    const ch=d.querySelector(".choices"),out=d.querySelector(".out");
+    mix(e.choix).forEach(o=>{const b=document.createElement("button");b.className="choice";b.textContent=o.t;
+      b.onclick=()=>{if(o.ok){b.classList.add("ok");ch.querySelectorAll("button").forEach(x=>x.disabled=true);out.innerHTML=`<p class="fb ok">Oui.${e.ok?" "+esc(e.ok):""}</p>`;i++;suivante()}
+        else{b.classList.add("non");b.disabled=true;out.innerHTML=`<p class="fb non">${esc(o.fb)}</p>`}};ch.append(b)});
+    box.append(d);if(i>0)d.scrollIntoView({behavior:smooth(),block:"nearest"});
+  })();
+}
+
+function guide(c){
+  const G=c.guide;
+  app.innerHTML=`<button class="retour" id="ret">← ${esc(c.titre)}</button><section class="copie"><h2>Exercice guidé</h2><div class="enonce">${esc(G.enonce)}</div><div id="steps"></div></section>`;
+  $("#ret").onclick=()=>chapitre(c);
+  const steps=$("#steps");
+  etapes(steps,G.etapes,()=>{
+    P.g[c.id]=true;save();
+    steps.insertAdjacentHTML("beforeend",`<div class="bravo">Tu l'as trouvé toi-même.</div><p>${esc(G.fin)}</p><div class="row"><button class="btn go" id="vQ">Passer aux questions</button><button class="btn" id="vC">Retour au chapitre</button></div>`);
+    $("#vQ").onclick=()=>quiz(c,SERIE);$("#vC").onclick=()=>chapitre(c);$("#vQ").scrollIntoView({behavior:smooth(),block:"center"});
+  });
+  window.scrollTo({top:0});
+}
+
+function quiz(c,n){
+  const qs=tirer(c.quiz,n);let i=0,essais=0,pts=0,rates=[];
+  const back=()=>c.id==="mix"?accueil():chapitre(c);
+  app.innerHTML=`<button class="retour" id="ret">← ${c.id==="mix"?"Tous les chapitres":esc(c.titre)}</button><section class="copie" id="qz"></section>`;
+  $("#ret").onclick=back;
+  function q(){
+    const box=$("#qz"),N=qs.length,p=Math.round(i/N*100);
+    if(i>=N){
+      const txt=`${c.titre} : ${pts} sur ${N} trouvées du premier coup.${rates.length?" À revoir : "+rates.map(r=>r.q).join(" ; "):""}`;
+      const fiches=[...new Set(rates.map(r=>r.fiche))];
+      box.innerHTML=`<div class="bar"><i style="width:100%"></i></div><div class="bravo">${pts} sur ${N} trouvées du premier coup.</div>
+       ${rates.length?`<p>À relire${fiches.length?" (fiche "+esc(fiches.join(", "))+")":""} :</p><ul class="recap">${rates.map(r=>`<li>${esc(r.q)}</li>`).join("")}</ul><p class="note">Elles reviendront dans tes prochaines séries.</p>`:"<p>Tout trouvé du premier coup.</p>"}
+       <div class="row"><a class="btn go" style="text-decoration:none;display:inline-flex;align-items:center" href="mailto:?subject=${encodeURIComponent("Révisions : "+c.titre)}&body=${encodeURIComponent(txt)}">Envoyer mon résultat à maman</a><button class="btn" id="re">Une autre série</button><button class="btn" id="fin">Tous les chapitres</button></div>`;
+      $("#re").onclick=()=>quiz(c,n);$("#fin").onclick=accueil;return}
+    const x=qs[i];essais=0;
+    const opts=mix(x.choix.map((t,k)=>({t,ok:k===x.bonne})));
+    box.innerHTML=`<div class="bar"><i style="width:${p}%"></i></div><p class="note">Question ${i+1} sur ${N} · ${p} %${x.src?" · "+esc(x.src.titre):""}</p><h3>${esc(x.q)}</h3><div class="choices"></div><div class="out"></div>`;
+    const ch=box.querySelector(".choices"),out=box.querySelector(".out");
+    opts.forEach(o=>{const b=document.createElement("button");b.className="choice";b.textContent=o.t;
+      b.onclick=()=>{essais++;
+        if(o.ok){b.classList.add("ok");ch.querySelectorAll("button").forEach(y=>y.disabled=true);P.vu[x.k]=1;
+          if(essais===1){pts++;P.su[x.k]=1}else rates.push({q:x.q,fiche:(x.src||c).fiche});save();
+          out.innerHTML=`<p class="fb ok">Oui. ${esc(x.ex)}</p>${x.coeur?`<p class="coeur">Par cœur : ${esc(x.coeur)}</p>`:""}<div class="row" style="margin-top:8px"><button class="btn go" id="nx">${i+1<N?"Question suivante":"Voir mon résultat"}</button></div>`;
+          $("#nx").onclick=()=>{i++;q()};$("#nx").focus()}
+        else{b.classList.add("non");b.disabled=true;
+          out.innerHTML=essais===1?`<p class="indice">${esc(x.indice)}</p>`:`<p class="fb non">${esc(x.ex)}</p><p class="note">Maintenant que tu sais, touche la bonne réponse.</p>`}};
+      ch.append(b)});
+  }
+  q();window.scrollTo({top:0});
+}
+
+/* Rédiger : préparer le plan en touchant, écrire sur la feuille avec un minuteur, puis se corriger avec la grille */
+let minuteur=null;
+function rediger(r){
+  clearInterval(minuteur);
+  const total=r.grille.reduce((s,g)=>s+g[1],0);
+  app.innerHTML=`<button class="retour" id="ret">← Tous les chapitres</button>
+  <section class="copie"><p class="note">${esc(r.type)} · ${esc(r.mat)} · ${total} points · ${r.temps} min</p><h2>${esc(r.titre)}</h2><div class="enonce">${esc(r.sujet)}</div>
+  <p class="note">D'abord, on prépare ton plan ensemble. Tu n'écris rien pour l'instant.</p><div id="steps"></div><div id="ecrire"></div></section>`;
+  $("#ret").onclick=()=>{clearInterval(minuteur);accueil()};
+  etapes($("#steps"),r.etapes,()=>{
+    $("#ecrire").innerHTML=`<div class="bravo">Ton plan est prêt.</div>
+     <div class="plan"><h3>Ton plan, à recopier en haut de ta feuille</h3><ol>${r.plan.map(p=>`<li>${esc(p)}</li>`).join("")}</ol></div>
+     <p>Maintenant, écris ton texte sur ta feuille, en phrases. ${esc(r.conseil||"")}</p>
+     <div class="row"><span class="chrono" id="chrono">${r.temps}:00</span><button class="btn go" id="go">Lancer le minuteur</button><button class="btn" id="fini">J'ai fini d'écrire</button></div>`;
+    $("#go").onclick=()=>{clearInterval(minuteur);let s=r.temps*60;$("#go").textContent="C'est parti";minuteur=setInterval(()=>{s--;const el=$("#chrono");if(!el){clearInterval(minuteur);return}el.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s<=0){clearInterval(minuteur);el.textContent="Temps écoulé";el.classList.add("fini")}},1000)};
+    $("#fini").onclick=()=>{clearInterval(minuteur);corrige(r,total)};
+    $("#ecrire").scrollIntoView({behavior:smooth(),block:"start"});
+  });
+  window.scrollTo({top:0});
+}
+function corrige(r,total){
+  $("#ecrire").innerHTML=`<h3>Un corrigé possible</h3><div class="modele">${r.corrige.split("\n").map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+   <h3>Coche ce qu'il y a dans TON texte</h3><div class="grille">${r.grille.map((g,i)=>`<label><input type="checkbox" data-p="${g[1]}"> <span>${esc(g[0])}</span><b>${g[1]} pt${g[1]>1?"s":""}</b></label>`).join("")}</div>
+   <div class="bravo" id="score">0 / ${total}</div>
+   <div class="row"><a class="btn go" id="mail" style="text-decoration:none;display:inline-flex;align-items:center">Envoyer ma note à maman</a><button class="btn" id="fin">Tous les chapitres</button></div>
+   <p class="note">Sois honnête : coche seulement ce qui est vraiment écrit. Tu peux aussi envoyer une photo de ta feuille à maman.</p>`;
+  const maj=()=>{const s=[...document.querySelectorAll(".grille input:checked")].reduce((a,x)=>a+Number(x.dataset.p),0);$("#score").textContent=s+" / "+total;P.r[r.id]=s;save();
+    $("#mail").href=`mailto:?subject=${encodeURIComponent("Rédaction : "+r.titre)}&body=${encodeURIComponent(r.titre+" : "+s+" / "+total+" (ma note, d'après la grille).")}`};
+  document.querySelectorAll(".grille input").forEach(x=>x.onchange=maj);maj();
+  $("#fin").onclick=accueil;
+  $("#ecrire").scrollIntoView({behavior:smooth(),block:"start"});
+}
+
+accueil();
+}
+</script>
+</body>
+</html>

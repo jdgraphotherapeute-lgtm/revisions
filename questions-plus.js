@@ -1,0 +1,114 @@
+/* Des questions en plus, pour s'entraîner plusieurs jours sur le même chapitre.
+   Q(id du chapitre, [ ["question", ["bonne","fausse","fausse"], "indice", "explication", "par cœur (facultatif)"] ])
+   La bonne réponse est toujours la première ; l'appli mélange. */
+window.Q_PLUS={};
+function Q(id,l){window.Q_PLUS[id]=(window.Q_PLUS[id]||[]).concat(l.map(x=>({q:x[0],choix:x[1],bonne:0,indice:x[2],ex:x[3],coeur:x[4]||""})))}
+
+/* ---------- MATHS ---------- */
+Q("m01",[
+ ["(−2) × 3 × (−5) = ?",["30","−30","−10"],"Compte les signes moins : combien y en a-t-il ?","Deux signes moins : le résultat est positif. 2 × 3 × 5 = 30.","Nombre pair de « − » : résultat positif"],
+ ["−7 − 4 = ?",["−11","−3","11"],"On part de −7 et on recule encore de 4.","−7 − 4 = −11."],
+ ["5/8 − 1/4 = ?",["3/8","4/4","4/8"],"1/4, c'est combien de huitièmes ?","1/4 = 2/8, donc 5/8 − 2/8 = 3/8."],
+ ["Les 2/5 de 30 = ?",["12","15","6"],"Prendre une fraction d'un nombre, c'est multiplier.","30 ÷ 5 = 6, puis 6 × 2 = 12."],
+ ["(3 + 5) × 2 − 4 = ?",["12","9","−2"],"Les parenthèses d'abord.","3 + 5 = 8, 8 × 2 = 16, 16 − 4 = 12.","Parenthèses, puis × et ÷, puis + et −"]]);
+Q("m02",[
+ ["Une figure d'aire 20 cm² est réduite avec k = 0,5. Nouvelle aire :",["5 cm²","10 cm²","2,5 cm²"],"Les aires sont multipliées par k².","0,5² = 0,25 et 20 × 0,25 = 5 cm²."],
+ ["Un cube de volume 8 cm³ est agrandi avec k = 3. Nouveau volume :",["216 cm³","24 cm³","72 cm³"],"Les volumes sont multipliés par k³.","3³ = 27 et 8 × 27 = 216 cm³."],
+ ["Un segment passe de 4 cm à 10 cm. Le coefficient est…",["2,5","6","0,4"],"Par combien faut-il multiplier 4 pour avoir 10 ?","10 ÷ 4 = 2,5."],
+ ["Une carte au 1/25 000 : 4 cm sur la carte font…",["1 km","100 m","10 km"],"4 × 25 000 cm, puis en km.","4 × 25 000 = 100 000 cm = 1 000 m = 1 km."],
+ ["Si l'aire est multipliée par 16, les longueurs sont multipliées par…",["4","16","8"],"Aire × k². Quel nombre au carré donne 16 ?","k² = 16, donc k = 4."]]);
+Q("m03",[
+ ["La moyenne de 12 ; 15 ; 9 est…",["12","36","15"],"Somme, puis division par 3.","12 + 15 + 9 = 36 et 36 ÷ 3 = 12."],
+ ["La médiane de 3 ; 7 ; 8 ; 12 est…",["7,5","7","8"],"Il y a 4 valeurs : on prend les deux du milieu.","(7 + 8) ÷ 2 = 7,5."],
+ ["Sur 40 élèves, 10 font du foot. La fréquence est…",["0,25","0,4","4"],"10 sur 40.","10 ÷ 40 = 0,25, soit 25 %."],
+ ["Une moyenne de 12 sur 4 notes : la somme des notes est…",["48","16","3"],"Moyenne × nombre de notes = somme.","12 × 4 = 48."],
+ ["Dans un diagramme circulaire, 25 % correspond à un angle de…",["90°","25°","180°"],"Le cercle entier fait 360°.","25 % de 360° = 90°."]]);
+Q("m09",[
+ ["Développer 3(x − 4).",["3x − 12","3x − 4","x − 12"],"Le 3 multiplie chaque terme de la parenthèse.","3 × x − 3 × 4 = 3x − 12."],
+ ["(x − 3)² = ?",["x² − 6x + 9","x² − 9","x² + 9"],"(a − b)² = a² − 2ab + b².","x² − 2 × x × 3 + 9 = x² − 6x + 9.","(a − b)² = a² − 2ab + b²"],
+ ["Factoriser x² + 5x.",["x(x + 5)","5x(x + 1)","x²(1 + 5)"],"Quel facteur commun dans x² et 5x ?","x est dans les deux termes : x(x + 5)."],
+ ["Pour x = −2, 3x² vaut…",["12","−12","36"],"Le carré d'abord, puis × 3.","(−2)² = 4, puis 3 × 4 = 12."],
+ ["Résoudre 2x + 6 = 0.",["x = −3","x = 3","x = −6"],"Enlève 6 des deux côtés, puis divise par 2.","2x = −6, donc x = −3."]]);
+Q("m11",[
+ ["1 h 45 min, en heures décimales :",["1,75 h","1,45 h","1,4 h"],"45 minutes, c'est quelle part d'une heure ?","45 ÷ 60 = 0,75, donc 1,75 h."],
+ ["0,2 h, en minutes :",["12 min","20 min","2 min"],"Une heure fait 60 minutes.","0,2 × 60 = 12 min."],
+ ["Un robinet débite 12 L en 3 min. Le débit est…",["4 L/min","36 L/min","0,25 L/min"],"Un débit, ce sont des litres PAR minute.","12 ÷ 3 = 4 L/min."],
+ ["20 m/s, en km/h :",["72 km/h","5,6 km/h","200 km/h"],"Des m/s vers des km/h : × 3,6.","20 × 3,6 = 72 km/h."],
+ ["À 60 km/h, combien de temps pour faire 15 km ?",["15 min","4 min","25 min"],"60 km/h, c'est 1 km par minute.","t = d ÷ v = 15 ÷ 60 = 0,25 h = 15 min."]]);
+Q("m15",[
+ ["Dans Thalès, si AM/AB = 2/3 et AC = 9 cm, alors AN = ?",["6 cm","3 cm","13,5 cm"],"AN/AC = 2/3.","AN = 9 × 2 ÷ 3 = 6 cm."],
+ ["Pour utiliser Thalès, les points doivent être…",["alignés deux à deux (A, M, B et A, N, C)","sur un cercle","tous sur une même droite"],"Regarde la figure : deux droites qui se coupent en A.","A, M, B alignés et A, N, C alignés, avec deux droites parallèles."],
+ ["AM = 4, AB = 10, MN = 3. BC = ?",["7,5","1,2","12"],"MN/BC = AM/AB.","BC = 3 × 10 ÷ 4 = 7,5."],
+ ["Pour prouver que deux droites NE sont PAS parallèles, on utilise…",["la contraposée de Thalès","le théorème de Pythagore","la réciproque de Thalès"],"Les rapports ne sont pas égaux : quelle propriété ?","Rapports différents : d'après la contraposée, les droites ne sont pas parallèles."],
+ ["Dans un agrandissement de Thalès, le coefficient est…",["le rapport AM/AB (ou son inverse)","AM + AB","toujours 2"],"Les longueurs du petit et du grand triangle sont proportionnelles.","Le coefficient est le rapport des longueurs."]]);
+Q("m16",[
+ ["Le volume d'une boule de rayon r est…",["4/3 × π × r³","π × r²","4 × π × r²"],"Un volume : r au cube.","4/3 × π × r³ ; 4 × π × r² est l'aire de la sphère.","Boule : V = 4/3 × π × r³"],
+ ["1 dm³ = ?",["1 L","1 mL","10 L"],"Un cube de 10 cm de côté.","1 dm³ = 1 L = 1 000 cm³."],
+ ["L'aire d'un triangle de base 6 cm et de hauteur 4 cm est…",["12 cm²","24 cm²","10 cm²"],"Base × hauteur, divisé par… ?","6 × 4 ÷ 2 = 12 cm²."],
+ ["Un pavé de 5 cm × 4 cm × 3 cm a un volume de…",["60 cm³","12 cm³","60 cm²"],"On multiplie les trois dimensions.","5 × 4 × 3 = 60 cm³."],
+ ["250 mL = ?",["250 cm³","2,5 L","25 L"],"1 mL = 1 cm³.","250 mL = 250 cm³ = 0,25 L."]]);
+
+/* ---------- FRANÇAIS ---------- */
+Q("f01",[
+ ["« Elle était partie » avec « ils » :",["Ils étaient partis","Ils était partis","Ils étaient parties"],"Auxiliaire être : le participe s'accorde avec le sujet.","Ils étaient partis : masculin pluriel."],
+ ["« Je finis » avec « nous » :",["nous finissons","nous finons","nous finisons"],"Finir est du 2e groupe.","Nous finissons : -issons au pluriel."],
+ ["« Il voit » à l'imparfait :",["il voyait","il voiyait","il vit"],"Imparfait : radical de « nous voyons ».","Il voyait. « Il vit » est le passé simple."],
+ ["« Tu es venu » avec « vous » (plusieurs filles) :",["vous êtes venues","vous êtes venus","vous est venues"],"Être s'accorde avec le sujet : féminin pluriel.","Vous êtes venues."],
+ ["« Il aperçoit sa sœur » au passé composé :",["il a aperçu sa sœur","il est aperçu sa sœur","il a aperçut sa sœur"],"Apercevoir se conjugue avec avoir.","Il a aperçu. Le participe finit par -u, sans t."]]);
+Q("f02",[
+ ["« ce » dans « ce livre » est…",["un déterminant","un pronom","un adverbe"],"Il est devant un nom.","Devant un nom : déterminant démonstratif."],
+ ["« courir » est…",["un verbe à l'infinitif","un nom","un adjectif"],"Il finit par -ir et exprime une action.","C'est un verbe à l'infinitif."],
+ ["« parce que » est…",["une conjonction de subordination","une préposition","une conjonction de coordination"],"Il introduit une proposition subordonnée.","Parce que, quand, si, comme, que… : conjonctions de subordination."],
+ ["« très » dans « très grand » est…",["un adverbe","un adjectif","un déterminant"],"Il modifie un adjectif et ne s'accorde pas.","Très est un adverbe."],
+ ["« nous » dans « nous partons » est…",["un pronom personnel","un déterminant","un nom"],"Il remplace des personnes, devant un verbe.","Pronom personnel sujet."]]);
+Q("f03",[
+ ["« Le ciel devient gris. » « gris » est…",["attribut du sujet","COD","complément du nom"],"« Devenir » est un verbe d'état.","Après un verbe d'état : attribut du sujet."],
+ ["« Il mange dans la cuisine. » « dans la cuisine » est…",["complément circonstanciel de lieu","COI","COD"],"Il dit où, et on peut le déplacer.","Complément circonstanciel de lieu."],
+ ["« Je pense à mes vacances. » « à mes vacances » est…",["COI","COD","attribut"],"Je pense à quoi ? Il y a une préposition.","Introduit par « à » : COI."],
+ ["« Hier, mes amis sont venus. » Le sujet est…",["mes amis","hier","venus"],"Qui est venu ?","Mes amis sont venus : sujet."],
+ ["« Il parle avec douceur. » « avec douceur » est…",["complément circonstanciel de manière","COD","complément du nom"],"Il dit comment il parle.","Il dit comment : complément circonstanciel de manière."]]);
+Q("f04",[
+ ["« Il pleut des cordes. »",["Métaphore","Comparaison","Litote"],"Y a-t-il un outil de comparaison ?","La pluie est vue comme des cordes, sans outil : métaphore."],
+ ["« Le vent hurlait dans la nuit. »",["Personnification","Hyperbole","Oxymore"],"Qui hurle, d'habitude ?","Hurler est prêté au vent : personnification."],
+ ["« Je l'ai dit mille fois ! »",["Hyperbole","Litote","Antithèse"],"Est-ce exactement mille ?","Une exagération : hyperbole."],
+ ["« Il nous a quittés », pour dire qu'il est mort.",["Euphémisme","Hyperbole","Métaphore"],"On adoucit une réalité dure.","On adoucit pour ne pas choquer : euphémisme."],
+ ["« Je ne te hais point », pour dire « je t'aime ».",["Litote","Euphémisme","Oxymore"],"On dit moins pour faire comprendre plus.","Dire moins pour faire entendre plus : litote (Le Cid)."]]);
+Q("f05",[
+ ["La question « Quels sentiments éprouve le personnage ? » demande…",["de nommer les sentiments et de citer le texte","de raconter la suite","de donner son avis"],"Nommer, puis prouver.","On nomme (peur, colère…) puis on cite le texte."],
+ ["Pour la question de réflexion, on écrit…",["une introduction, des arguments avec des exemples, une conclusion","une seule phrase","une liste de mots"],"C'est un petit texte organisé.","Une réponse organisée, avec des arguments et des exemples."],
+ ["Un connecteur logique sert à…",["relier les idées (d'abord, de plus, enfin)","décorer le texte","remplacer les citations"],"Pense à « d'abord, ensuite, enfin ».","Il montre l'ordre et le lien entre les idées."],
+ ["Pour montrer une opposition, on utilise…",["cependant, mais, pourtant","donc, ainsi","d'abord, ensuite"],"On dit le contraire de ce qui précède.","Cependant, mais, pourtant, en revanche."],
+ ["Avant de rendre, on relit pour…",["corriger l'orthographe et les accords","ajouter des dessins","raccourcir les citations"],"L'orthographe compte aussi.","Relire les accords, les terminaisons, la ponctuation."]]);
+
+/* ---------- HISTOIRE-GÉO-EMC ---------- */
+Q("hg02",[
+ ["L'attentat de Sarajevo a lieu le…",["28 juin 1914","11 novembre 1918","28 juin 1919"],"C'est l'étincelle qui déclenche la guerre.","28 juin 1914 : l'héritier d'Autriche-Hongrie est tué."],
+ ["La Triple Entente réunit…",["la France, le Royaume-Uni et la Russie","l'Allemagne, l'Autriche-Hongrie et l'Italie","la France, l'Allemagne et la Russie"],"Les alliés de la France.","France, Royaume-Uni, Russie, face aux Empires centraux."],
+ ["Le « bourrage de crâne », c'est…",["la propagande pour garder le moral","un entraînement des soldats","une arme chimique"],"Les journaux cachent la réalité.","La propagande donne des informations orientées."],
+ ["Les mutineries de 1917, ce sont…",["des soldats qui refusent d'obéir aux ordres","des grèves d'ouvriers","des batailles navales"],"Après le Chemin des Dames.","Des soldats refusent d'attaquer après des offensives meurtrières."],
+ ["Les États-Unis entrent en guerre en…",["1917","1914","1918"],"La même année que les mutineries.","Avril 1917."],
+ ["Pendant la guerre, beaucoup de femmes…",["remplacent les hommes dans les usines et les champs","partent combattre au front","n'ont aucun rôle"],"On les appelle les « munitionnettes ».","Elles travaillent dans les usines d'armement, les champs, les hôpitaux."]]);
+Q("hg03",[
+ ["La nature d'un document, c'est…",["son type : texte, affiche, photo, carte…","son auteur","sa date"],"« Quel genre de document ? »","Texte, affiche, caricature, photographie, carte, graphique…"],
+ ["Une caricature…",["exagère les traits pour critiquer ou faire rire","est une photo exacte","est toujours neutre"],"Elle déforme volontairement.","Elle grossit les traits pour faire passer un message."],
+ ["« Montrez que… » demande…",["de prouver une idée avec le document","de résumer le document","de donner son avis"],"On démontre.","On prouve l'idée avec des éléments du document."],
+ ["Pour une carte, on regarde d'abord…",["le titre et la légende","les couleurs seulement","l'échelle seulement"],"La légende explique les couleurs et les symboles.","Le titre dit de quoi parle la carte, la légende l'explique."],
+ ["Un témoignage…",["donne un point de vue personnel, à croiser avec d'autres sources","dit toujours toute la vérité","n'a aucune valeur"],"Un seul témoin voit tout ?","Il est précieux mais partiel : on le compare avec d'autres sources."]]);
+Q("hg04",[
+ ["Les lois de Nuremberg (1935)…",["excluent les Juifs de la société allemande","créent les congés payés","fondent l'URSS"],"Une étape des persécutions.","Elles privent les Juifs de leurs droits de citoyens."],
+ ["Les camps de travail en URSS s'appellent…",["le goulag","la Gestapo","le kolkhoze"],"Un système de camps.","Le goulag ; le kolkhoze est une ferme collective."],
+ ["La Gestapo est…",["la police politique nazie","un parti politique","une loi"],"Elle arrête les opposants.","La police politique du régime nazi."],
+ ["La propagande d'un régime totalitaire…",["contrôle l'information et glorifie le chef","laisse la presse libre","n'existe pas"],"Affiches, radio, films, jeunesse…","Elle encadre les esprits et construit le culte du chef."],
+ ["Léon Blum est…",["le chef du gouvernement du Front populaire","le dirigeant de l'URSS","un général de la Grande Guerre"],"1936, en France.","Président du Conseil du Front populaire en 1936."]]);
+Q("hg05",[
+ ["La Déclaration des droits de l'homme et du citoyen date de…",["1789","1905","1958"],"La Révolution française.","1789.","1789 : Déclaration des droits de l'homme"],
+ ["La devise de la République est…",["Liberté, Égalité, Fraternité","Travail, Famille, Patrie","Un pour tous, tous pour un"],"Elle est sur les mairies et les écoles.","Liberté, Égalité, Fraternité. « Travail, Famille, Patrie » était celle du régime de Vichy."],
+ ["L'État de droit, c'est…",["tout le monde, même l'État, doit respecter la loi","l'État fait ce qu'il veut","seuls les citoyens respectent la loi"],"« De droit » : soumis au droit.","Personne n'est au-dessus de la loi."],
+ ["Le pluralisme, c'est…",["plusieurs partis et opinions ont le droit d'exister","un seul parti","le vote obligatoire"],"Le contraire d'un régime à parti unique.","Plusieurs partis, plusieurs journaux, plusieurs opinions."],
+ ["Qui vérifie que les lois respectent la Constitution ?",["le Conseil constitutionnel","le Sénat","le maire"],"Son nom contient le mot « Constitution ».","Le Conseil constitutionnel."]]);
+Q("hg07",[
+ ["Le général de Gaulle quitte le pouvoir en…",["1969","1958","1981"],"Après un référendum perdu.","1969, après l'échec de son référendum."],
+ ["Sous de Gaulle, la France se dote…",["de l'arme nucléaire","du droit de vote des femmes","de la laïcité"],"Une politique d'indépendance.","La bombe atomique, pour l'indépendance de la France."],
+ ["La première cohabitation a lieu en…",["1986","1981","1958"],"Mitterrand et Jacques Chirac.","1986 : Mitterrand président, Chirac Premier ministre."],
+ ["L'abolition de la peine de mort en France date de…",["1981","1958","1944"],"Robert Badinter, sous Mitterrand.","1981."],
+ ["Sous la Ve République, le président…",["a des pouvoirs importants et peut dissoudre l'Assemblée","n'a aucun pouvoir","est nommé par le roi"],"De Gaulle voulait un exécutif fort.","Un président fort : il nomme le Premier ministre, peut dissoudre l'Assemblée, recourir au référendum."]]);
