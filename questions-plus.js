@@ -128,3 +128,11 @@ Q("m15",[
  ["Un solide de volume 5 cm³ subit une homothétie de rapport 2. Quel est son nouveau volume ?",["40 cm³","10 cm³","20 cm³"],"Pour un volume, k est élevé à quelle puissance ?","Les volumes sont multipliés par k³ = 2³ = 8 : 5 × 8 = 40 cm³."],
  ["Par une homothétie de rapport 2, que devient un angle de 40° ?",["il reste 40°","il devient 80°","il devient 20°"],"La figure grandit, mais change-t-elle de forme ?","Une homothétie ne change pas les angles : la figure garde sa forme.","Les angles ne changent pas"],
  ["Dans une homothétie de centre O, si le rapport k est négatif, où se trouve l'image M' ?",["de l'autre côté de O par rapport à M","du même côté que M","toujours sur le point O"],"Le signe moins fait changer de sens.","Avec k négatif, M' passe de l'autre côté du centre O."]]);
+
+/* ---------- PHYSIQUE-CHIMIE, poids et gravitation (9 décembre 2026) ---------- */
+Q("pc12",[
+ ["Un objet pèse 49 N sur Terre (g = 9,8 N/kg). Quelle est sa masse ?",["5 kg","480,2 kg","0,2 kg"],"On cherche m. Dans P = m × g, il faut donc diviser.","m = P ÷ g = 49 ÷ 9,8 = 5 kg.","m = P ÷ g"],
+ ["Avec quel appareil mesure-t-on un poids ?",["un dynamomètre","une balance","un chronomètre"],"Le poids est une force. La balance, elle, mesure une masse.","Le dynamomètre mesure une force, en newtons. La balance mesure une masse, en kilogrammes.","Poids : dynamomètre · masse : balance"],
+ ["Sur un graphique, que forment les points qui donnent le poids en fonction de la masse ?",["une droite qui passe par l’origine","une courbe qui descend","une droite horizontale"],"Si la masse double, que devient le poids ?","Le poids et la masse sont proportionnels. Les points sont donc alignés avec l’origine."],
+ ["Un objet a un poids de 37 N sur Mars, et une masse de 10 kg. Combien vaut g sur Mars ?",["3,7 N/kg","370 N/kg","9,8 N/kg"],"g, ce sont des newtons PAR kilogramme.","g = P ÷ m = 37 ÷ 10 = 3,7 N/kg. La valeur 9,8 N/kg ne vaut que sur Terre."],
+ ["Si la distance entre deux objets est multipliée par 2, la force de gravitation est…",["divisée par 4","divisée par 2","multipliée par 4"],"Dans la formule, on divise par la distance au carré.","La force est divisée par 2² = 4. Plus la distance est grande, plus la force est faible."]]);
