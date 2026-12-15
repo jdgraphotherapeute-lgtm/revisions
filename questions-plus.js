@@ -136,3 +136,11 @@ Q("pc12",[
  ["Sur un graphique, que forment les points qui donnent le poids en fonction de la masse ?",["une droite qui passe par l’origine","une courbe qui descend","une droite horizontale"],"Si la masse double, que devient le poids ?","Le poids et la masse sont proportionnels. Les points sont donc alignés avec l’origine."],
  ["Un objet a un poids de 37 N sur Mars, et une masse de 10 kg. Combien vaut g sur Mars ?",["3,7 N/kg","370 N/kg","9,8 N/kg"],"g, ce sont des newtons PAR kilogramme.","g = P ÷ m = 37 ÷ 10 = 3,7 N/kg. La valeur 9,8 N/kg ne vaut que sur Terre."],
  ["Si la distance entre deux objets est multipliée par 2, la force de gravitation est…",["divisée par 4","divisée par 2","multipliée par 4"],"Dans la formule, on divise par la distance au carré.","La force est divisée par 2² = 4. Plus la distance est grande, plus la force est faible."]]);
+
+/* 15 décembre 2026 : m16, aucune source nouvelle, chapitre en cours en classe */
+Q("m16",[
+ ["Quel est le volume d'un cône de rayon 3 cm et de hauteur 5 cm, arrondi au cm³ ?",["47 cm³","141 cm³","16 cm³"],"Cône : aire de la base × hauteur ÷ 3. La base est un disque.","π × 3² × 5 ÷ 3 = 15π ≈ 47 cm³. Sans le ÷ 3, on trouverait 141 cm³.","Cône : V = π × r² × h ÷ 3"],
+ ["Quel est le volume d'une pyramide à base carrée de 6 cm de côté et de 5 cm de hauteur ?",["60 cm³","180 cm³","10 cm³"],"Calcule d'abord l'aire du carré de base.","Base : 6 × 6 = 36 cm². Puis 36 × 5 ÷ 3 = 60 cm³."],
+ ["Combien de litres font 2,5 m³ ?",["2 500 L","250 L","25 000 L"],"1 m³ = 1 000 L.","2,5 × 1 000 = 2 500 L."],
+ ["Quelle est l'aire d'un disque de 10 cm de diamètre, arrondie au dixième ?",["78,5 cm²","314,2 cm²","31,4 cm²"],"Le rayon est la moitié du diamètre.","r = 5 cm, donc π × 5² = 25π ≈ 78,5 cm². 31,4 est le périmètre du cercle."],
+ ["Quel est le volume d'un prisme droit dont la base a une aire de 12 cm² et la hauteur mesure 10 cm ?",["120 cm³","40 cm³","60 cm³"],"Un prisme est un « solide droit », comme le pavé et le cylindre : pas de division.","Prisme droit : base × hauteur = 12 × 10 = 120 cm³.","Prisme, cylindre : V = aire de la base × h"]]);
