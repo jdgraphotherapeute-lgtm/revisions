@@ -23,7 +23,7 @@ const dans=s=>{const [a,m,j]=s.split("-").map(Number),n=new Date();return Math.r
 
 /* ---------- les devoirs ---------- */
 const GENRES={devoir:"Devoir à faire",controle:"Contrôle",cours:"Leçon vue en classe"};
-const sansHash=()=>{try{history.replaceState(null,"",location.pathname)}catch(e){location.hash=""}};
+const sansHash=()=>{try{history.replaceState(null,"",location.pathname+(P.cle?"#k="+P.cle:""))}catch(e){location.hash=""}};
 const cle=d=>[d.mat,d.txt,d.pour].join("|");
 function propre(d){
   if(!d||typeof d!=="object")return null;
@@ -272,7 +272,7 @@ function bilan(){
   const maj=()=>{$("#mail").href=`mailto:${P.mail||""}?subject=${encodeURIComponent("Mon étude du "+jour(auj()))}&body=${encodeURIComponent(texteBilan().join("\n"))}`};maj();
   $("#mot").oninput=()=>{s.mot=$("#mot").value.trim();save();maj()};
   if($("#encore"))$("#encore").onclick=()=>quiz({id:"mix",mat:"",titre:"Mélange du soir",fiche:"plusieurs fiches",quiz:serie()},10);
-  $("#fini").onclick=finir;A.sac().poser($("#monSac"),"h3");A.sac().brancher(montrer);
+  $("#fini").onclick=finir;A.sac().poser($("#monSac"));A.sac().brancher(montrer);
 }
 
 /* ---------- formulaire commun ---------- */
