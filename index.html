@@ -60,11 +60,22 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .modele{background:var(--paper);border:1.5px solid var(--rule);border-radius:12px;padding:4px 16px}
 .grille{display:grid;gap:8px}.grille label{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;min-height:44px;background:var(--paper);border:1.5px solid var(--rule);border-radius:10px;padding:6px 12px;cursor:pointer}
 .grille input{width:22px;height:22px}.grille b{color:var(--ok);white-space:nowrap}
+.bande{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule)}.bande .bar{height:5px;border-radius:0}
+.bande-in{max-width:780px;margin:0 auto;padding:6px max(16px,4vw);display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center}.bande .retour{text-align:start;margin-inline-end:auto}.bande .retour span{font-weight:400;color:var(--soft)}
+.reste{font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}.reste.fini{color:var(--bad)}
+.form{display:grid;gap:10px;padding-top:8px}.form label{display:grid;gap:4px}.form .btn{justify-self:start}
+input:not([type=checkbox]),select,textarea{font:inherit;color:inherit;width:100%;min-height:46px;background:var(--paper);border:1.5px solid var(--rule);border-radius:10px;padding:8px 12px}
+.form .case{display:flex;align-items:center;gap:10px;min-height:44px}.case input{width:22px;height:22px}
+.grille .dv{grid-template-columns:28px 1fr}.dv small{display:block;color:var(--soft)}
+details{border-top:1px dashed var(--rule);padding-top:8px}summary{cursor:pointer;color:var(--blue);font-weight:700;min-height:44px;display:flex;align-items:center}
+.ligne{border-top:1px dashed var(--rule);padding-top:4px}@media(min-width:640px){.ligne .form{grid-template-columns:1fr 1fr;align-items:end}}
+.lien{text-decoration:none;display:inline-flex;align-items:center}
 </style></head>
 <body><div class="wrap" id="app"></div>
 <script src="chapitres.js"></script>
 <script src="questions-plus.js"></script>
 <script src="redaction.js"></script>
+<script src="seance.js"></script>
 <script>
 {
 /* Le contenu. Pour ajouter un chapitre, copier un bloc { … } et le remplir.
@@ -195,11 +206,13 @@ function tirer(qs,n){
 function accueil(){
   const mats=ORDRE.filter(m=>CH.some(c=>c.mat===m));
   app.innerHTML=`<header><h1>Trouve par <em>toi-même</em></h1><p class="lead">Choisis un chapitre. On ne te donne pas la réponse : chaque étape est une question, tu touches ta réponse. Si tu te trompes, on t'explique pourquoi, et tu réessaies. Chaque jour, de nouvelles questions.</p></header>
+  ${SE.carte()}
   ${REDAC.length?`<section class="mat"><h2>Rédiger comme au brevet</h2><p class="note">Développements construits et réponses rédigées : on prépare le plan ensemble, tu écris sur ta feuille, puis tu compares avec le corrigé.</p>${REDAC.map(r=>`<button class="chap" data-r="${r.id}"><strong>${esc(r.titre)}</strong><span class="pc">${P.r[r.id]!=null?esc(P.r[r.id])+" / "+r.grille.reduce((s,g)=>s+g[1],0):""}</span><small>${esc(r.type)} · ${esc(r.mat)} · ${r.temps} min</small></button>`).join("")}</section>`:""}
   ${mats.map(m=>{const cs=CH.filter(c=>c.mat===m),tot=cs.reduce((s,c)=>s+c.quiz.length,0);return `<section class="mat"><h2>${esc(m)}</h2>
    ${cs.map(c=>`<button class="chap" data-id="${c.id}"><strong>${esc(c.titre)}</strong><span class="pc">${pc(c)} %</span><small>Ta fiche : ${esc(c.fiche)} · ${c.quiz.length} questions</small></button>`).join("")}
    ${cs.length>1?`<button class="btn" data-mix="${esc(m)}">Mélange de ${esc(m)} : 10 questions tirées dans ${tot}</button>`:""}</section>`}).join("")}
-  <p class="note">Tes résultats restent sur cet appareil.</p>`;
+  <p class="note">Tes résultats restent sur cet appareil.</p><button class="retour" id="pMaman">Espace maman : préparer la semaine</button>`;
+  SE.brancher();
   app.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>chapitre(CH.find(c=>c.id===b.dataset.id)));
   app.querySelectorAll("[data-mix]").forEach(b=>b.onclick=()=>{const m=b.dataset.mix;const qs=CH.filter(c=>c.mat===m).flatMap(c=>c.quiz.map(x=>({...x,src:c})));quiz({id:"mix",mat:m,titre:"Mélange de "+m,fiche:"plusieurs fiches",quiz:qs},10)});
   app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>rediger(REDAC.find(r=>r.id===b.dataset.r)));
@@ -208,14 +221,14 @@ function accueil(){
 
 function chapitre(c){
   const rs=REDAC.filter(r=>r.chap===c.id),n=sues(c);
-  app.innerHTML=`<button class="retour" id="ret">← Tous les chapitres</button>
+  app.innerHTML=`<button class="retour" id="ret">← ${SE.active()?"Ma séance":"Tous les chapitres"}</button>
   <section class="copie"><h2>${esc(c.titre)}</h2><div class="bar"><i style="width:${pc(c)}%"></i></div>
   <p class="note">Ta fiche : ${esc(c.fiche)} · ${n} question${n>1?"s":""} sue${n>1?"s":""} sur ${c.quiz.length}</p>
   <div class="row">${c.guide?`<button class="btn ${P.g[c.id]?"":"go"}" id="bG">${P.g[c.id]?"✓ ":""}Exercice guidé</button>`:""}<button class="btn ${c.guide&&!P.g[c.id]?"":"go"}" id="bQ">${Math.min(SERIE,c.quiz.length)} questions</button>
   <button class="btn" id="bC">Questions de cours</button>
   ${rs.map(r=>`<button class="btn" data-r="${r.id}">Rédiger : ${esc(r.type.toLowerCase())}</button>`).join("")}</div>
   <p class="note">Chaque série tire d'abord les questions que tu n'as jamais vues, puis celles que tu as ratées.</p></section>`;
-  $("#ret").onclick=accueil;
+  $("#ret").onclick=SE.maison;
   if(c.guide)$("#bG").onclick=()=>guide(c);
   $("#bQ").onclick=()=>quiz(c,SERIE);
   $("#bC").onclick=()=>cartes(c);
@@ -253,8 +266,8 @@ function guide(c){
 
 function quiz(c,n){
   const qs=tirer(c.quiz,n);let i=0,essais=0,pts=0,rates=[];
-  const back=()=>c.id==="mix"?accueil():chapitre(c);
-  app.innerHTML=`<button class="retour" id="ret">← ${c.id==="mix"?"Tous les chapitres":esc(c.titre)}</button><section class="copie" id="qz"></section>`;
+  const back=()=>c.id==="mix"?SE.maison():chapitre(c);
+  app.innerHTML=`<button class="retour" id="ret">← ${c.id==="mix"?(SE.active()?"Ma séance":"Tous les chapitres"):esc(c.titre)}</button><section class="copie" id="qz"></section>`;
   $("#ret").onclick=back;
   function q(){
     const box=$("#qz"),N=qs.length,p=Math.round(i/N*100);
@@ -263,8 +276,8 @@ function quiz(c,n){
       const fiches=[...new Set(rates.map(r=>r.fiche))];
       box.innerHTML=`<div class="bar"><i style="width:100%"></i></div><div class="bravo">${pts} sur ${N} trouvées du premier coup.</div>
        ${rates.length?`<p>À relire${fiches.length?" (fiche "+esc(fiches.join(", "))+")":""} :</p><ul class="recap">${rates.map(r=>`<li>${esc(r.q)}</li>`).join("")}</ul><p class="note">Elles reviendront dans tes prochaines séries.</p>`:"<p>Tout trouvé du premier coup.</p>"}
-       <div class="row"><a class="btn go" style="text-decoration:none;display:inline-flex;align-items:center" href="mailto:?subject=${encodeURIComponent("Révisions : "+c.titre)}&body=${encodeURIComponent(txt)}">Envoyer mon résultat à maman</a><button class="btn" id="re">Une autre série</button><button class="btn" id="fin">Tous les chapitres</button></div>`;
-      $("#re").onclick=()=>quiz(c,n);$("#fin").onclick=accueil;return}
+       <div class="row"><a class="btn go" style="text-decoration:none;display:inline-flex;align-items:center" href="mailto:?subject=${encodeURIComponent("Révisions : "+c.titre)}&body=${encodeURIComponent(txt)}">Envoyer mon résultat à maman</a><button class="btn" id="re">Une autre série</button><button class="btn" id="fin">${SE.active()?"Ma séance":"Tous les chapitres"}</button></div>`;
+      $("#re").onclick=()=>quiz(c,n);$("#fin").onclick=SE.maison;return}
     const x=qs[i];essais=0;
     const opts=mix(x.choix.map((t,k)=>({t,ok:k===x.bonne})));
     box.innerHTML=`<div class="bar"><i style="width:${p}%"></i></div><p class="note">Question ${i+1} sur ${N} · ${p} %${x.src?" · "+esc(x.src.titre):""}</p><h3>${esc(x.q)}</h3><div class="choices"></div><div class="out"></div>`;
@@ -313,10 +326,10 @@ let minuteur=null;
 function rediger(r){
   clearInterval(minuteur);
   const total=r.grille.reduce((s,g)=>s+g[1],0);
-  app.innerHTML=`<button class="retour" id="ret">← Tous les chapitres</button>
+  app.innerHTML=`<button class="retour" id="ret">← ${SE.active()?"Ma séance":"Tous les chapitres"}</button>
   <section class="copie"><p class="note">${esc(r.type)} · ${esc(r.mat)} · ${total} points · ${r.temps} min</p><h2>${esc(r.titre)}</h2><div class="enonce">${esc(r.sujet)}</div>
   <p class="note">D'abord, on prépare ton plan ensemble. Tu n'écris rien pour l'instant.</p><div id="steps"></div><div id="ecrire"></div></section>`;
-  $("#ret").onclick=()=>{clearInterval(minuteur);accueil()};
+  $("#ret").onclick=()=>{clearInterval(minuteur);SE.maison()};
   etapes($("#steps"),r.etapes,()=>{
     $("#ecrire").innerHTML=`<div class="bravo">Ton plan est prêt.</div>
      <div class="plan"><h3>Ton plan, à recopier en haut de ta feuille</h3><ol>${r.plan.map(p=>`<li>${esc(p)}</li>`).join("")}</ol></div>
@@ -332,16 +345,17 @@ function corrige(r,total){
   $("#ecrire").innerHTML=`<h3>Un corrigé possible</h3><div class="modele">${r.corrige.split("\n").map(p=>`<p>${esc(p)}</p>`).join("")}</div>
    <h3>Coche ce qu'il y a dans TON texte</h3><div class="grille">${r.grille.map((g,i)=>`<label><input type="checkbox" data-p="${g[1]}"> <span>${esc(g[0])}</span><b>${g[1]} pt${g[1]>1?"s":""}</b></label>`).join("")}</div>
    <div class="bravo" id="score">0 / ${total}</div>
-   <div class="row"><a class="btn go" id="mail" style="text-decoration:none;display:inline-flex;align-items:center">Envoyer ma note à maman</a><button class="btn" id="fin">Tous les chapitres</button></div>
+   <div class="row"><a class="btn go" id="mail" style="text-decoration:none;display:inline-flex;align-items:center">Envoyer ma note à maman</a><button class="btn" id="fin">${SE.active()?"Ma séance":"Tous les chapitres"}</button></div>
    <p class="note">Sois honnête : coche seulement ce qui est vraiment écrit. Tu peux aussi envoyer une photo de ta feuille à maman.</p>`;
   const maj=()=>{const s=[...document.querySelectorAll(".grille input:checked")].reduce((a,x)=>a+Number(x.dataset.p),0);$("#score").textContent=s+" / "+total;P.r[r.id]=s;save();
     $("#mail").href=`mailto:?subject=${encodeURIComponent("Rédaction : "+r.titre)}&body=${encodeURIComponent(r.titre+" : "+s+" / "+total+" (ma note, d'après la grille).")}`};
   document.querySelectorAll(".grille input").forEach(x=>x.onchange=maj);maj();
-  $("#fin").onclick=accueil;
+  $("#fin").onclick=SE.maison;
   $("#ecrire").scrollIntoView({behavior:smooth(),block:"start"});
 }
 
-accueil();
+const SE=creerSeance({CH,ORDRE,P,save,esc,mix,app,pc,chapitre,cartes,quiz,accueil});
+SE.ouvrir();
 }
 </script>
 </body>
