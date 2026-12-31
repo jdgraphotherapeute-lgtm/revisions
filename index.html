@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Trouve par toi-même</title>
+<link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png"><meta name="apple-mobile-web-app-title" content="Mon étude">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
@@ -63,6 +64,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .bande{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule)}.bande .bar{height:5px;border-radius:0}
 .bande-in{max-width:780px;margin:0 auto;padding:6px max(16px,4vw);display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center}.bande .retour{text-align:start;margin-inline-end:auto}.bande .retour span{font-weight:400;color:var(--soft)}
 .ici{margin-inline-end:auto}
+.enSac{display:grid;gap:14px}.part{border-bottom:2px solid var(--blue);padding-bottom:4px;margin-top:10px;color:var(--blue)}.sac{display:grid;gap:2px}.sac h3{font-size:1em;margin:6px 0 0}.sac .dv{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:6px 0}.sac input{width:24px;height:24px;margin:2px 0 0}
 .deroule{list-style:none;margin:0;padding:0;display:grid}.deroule li{display:grid;grid-template-columns:28px 1fr auto;gap:4px 12px;align-items:start;padding:14px 8px;border-bottom:1px solid var(--rule)}.deroule li:last-child{border-bottom:0}.deroule li>.btn{align-self:center}
 .deroule input[type=checkbox]{width:24px;height:24px;margin:2px 0 0}.deroule p{margin:2px 0 0}.deroule small{color:var(--soft)}.deroule .dv{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:8px 0}.deroule .proch{background:var(--bg);border-radius:12px}.deroule .faite>div>strong{color:var(--soft);text-decoration:line-through}
 @media(max-width:520px){.deroule li{grid-template-columns:28px 1fr}.deroule li>.btn{grid-column:2;justify-self:start}}
@@ -85,6 +87,7 @@ details{border-top:1px dashed var(--rule);padding-top:8px}summary{cursor:pointer
 <script src="seance.js"></script>
 <script src="methode.js"></script>
 <script src="cours.js"></script>
+<script src="sac.js"></script>
 <script>
 {
 /* Le contenu. Pour ajouter un chapitre, copier un bloc { … } et le remplir.
@@ -216,6 +219,7 @@ function accueil(){
   const mats=ORDRE.filter(m=>CH.some(c=>c.mat===m));
   app.innerHTML=`<header><h1>Trouve par <em>toi-même</em></h1><p class="lead">Choisis un chapitre. On ne te donne pas la réponse : chaque étape est une question, tu touches ta réponse. Si tu te trompes, on t'explique pourquoi, et tu réessaies. Chaque jour, de nouvelles questions.</p></header>
   ${SE.carte()}
+  ${SA.carte()}
   ${CO.carte()}
   ${ME.carte()}
   ${REDAC.length?`<section class="mat"><h2>Rédiger comme au brevet</h2><p class="note">Développements construits et réponses rédigées : on prépare le plan ensemble, tu écris sur ta feuille, puis tu compares avec le corrigé.</p>${REDAC.map(r=>`<button class="chap" data-r="${r.id}"><strong>${esc(r.titre)}</strong><span class="pc">${P.r[r.id]!=null?esc(P.r[r.id])+" / "+r.grille.reduce((s,g)=>s+g[1],0):""}</span><small>${esc(r.type)} · ${esc(r.mat)} · ${r.temps} min</small></button>`).join("")}</section>`:""}
@@ -223,7 +227,7 @@ function accueil(){
    ${cs.map(c=>`<button class="chap" data-id="${c.id}"><strong>${esc(c.titre)}</strong><span class="pc">${pc(c)} %</span><small>Ta fiche : ${esc(c.fiche)} · ${c.quiz.length} questions</small></button>`).join("")}
    ${cs.length>1?`<button class="btn" data-mix="${esc(m)}">Mélange de ${esc(m)} : 10 questions tirées dans ${tot}</button>`:""}</section>`}).join("")}
   <p class="note">Tes résultats restent sur cet appareil.</p><button class="retour" id="pMaman">Espace maman : préparer la semaine</button>`;
-  SE.brancher();ME.brancher();$("#mesCours").onclick=CO.ouvrir;
+  SE.brancher();ME.brancher();SA.brancher(accueil);$("#mesCours").onclick=CO.ouvrir;
   app.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>chapitre(CH.find(c=>c.id===b.dataset.id)));
   app.querySelectorAll("[data-mix]").forEach(b=>b.onclick=()=>{const m=b.dataset.mix;const qs=CH.filter(c=>c.mat===m).flatMap(c=>c.quiz.map(x=>({...x,src:c})));quiz({id:"mix",mat:m,titre:"Mélange de "+m,fiche:"plusieurs fiches",quiz:qs},10)});
   app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>rediger(REDAC.find(r=>r.id===b.dataset.r)));
@@ -369,10 +373,15 @@ function corrige(r,total){
   $("#ecrire").scrollIntoView({behavior:smooth(),block:"start"});
 }
 
-const SE=creerSeance({CH,ORDRE,P,save,esc,mix,app,pc,chapitre,cartes,quiz,accueil});
+const SE=creerSeance({CH,ORDRE,P,save,esc,mix,app,pc,chapitre,cartes,quiz,accueil,sac:()=>SA});
 const ME=creerMethode({P,save,esc,mix,app,etapes,maison:()=>SE.maison(),retour:()=>SE.active()?"Ma séance":"Tous les chapitres"});
 const CO=creerCours({CH,esc,app,chapitre,maison:SE.maison});
-SE.ouvrir();
+const SA=creerSac({P,save,esc,app,SE,CO});
+SA.lireCle();SE.ouvrir();
+/* Les nouveautés arrivent à l'ouverture et au retour dans l'appli ; on ne redessine que l'accueil et le plan, pour ne rien interrompre */
+const nouveautes=async()=>{if(await SA.actualiser()&&(document.getElementById("mesCours")||document.getElementById("zero")))SE.active()&&P.se.plan&&document.getElementById("zero")?SE.montrer():accueil()};
+nouveautes();document.addEventListener("visibilitychange",()=>{if(!document.hidden)nouveautes()});
+window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#k=")){SA.lireCle();nouveautes()}});
 }
 </script>
 </body>

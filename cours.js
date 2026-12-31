@@ -204,9 +204,14 @@ L("Arts et musique","L'art engagé et l'installation","de septembre à décembre
 
 /* ---------- l'écran « Mes cours » ---------- */
 window.creerCours=function(A){
-const {CH,esc,app,chapitre,maison}=A,$=s=>document.querySelector(s),C=window.COURS;
-const MATS=[...new Set(C.map(c=>c.mat))],sans=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-C.forEach(c=>c.cherche=sans([c.mat,c.titre,c.mots,...c.essentiel,...c.coeur].join(" ")));
+const {CH,esc,app,chapitre,maison}=A,$=s=>document.querySelector(s),FIXES=window.COURS;
+let C=FIXES;const MATS=[...new Set(C.map(c=>c.mat))],sans=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const indexer=l=>l.forEach(c=>c.cherche=sans([c.mat,c.titre,c.mots,...c.essentiel,...c.coeur].join(" ")));indexer(C);
+/* Les nouvelles leçons arrivent avec les devoirs, chiffrées ; une leçon du même titre remplace l'ancienne */
+function recevoir(l){
+  const t=x=>String(x||""),n=(Array.isArray(l)?l:[]).filter(c=>c&&c.titre&&MATS.includes(c.mat)&&Array.isArray(c.essentiel)).map((c,i)=>({id:"n"+i,mat:c.mat,titre:t(c.titre),quand:t(c.quand),chap:t(c.chap),mots:t(c.mots),essentiel:c.essentiel.map(t),coeur:(c.coeur||[]).map(t)}));
+  indexer(n);C=[...FIXES.filter(f=>!n.some(x=>x.mat===f.mat&&x.titre===f.titre)),...n];
+}
 let mat="",mot="";
 /* Tous les mots tapés doivent s'y trouver ; ceux trouvés dans le titre passent devant */
 function trouver(){
@@ -240,5 +245,5 @@ function lecon(c,retour){
 const boutons=id=>C.filter(c=>c.chap===id).map(c=>`<button class="btn" data-lec="${c.id}">Relire : ${esc(c.titre)}</button>`).join("");
 const brancher=ch=>app.querySelectorAll("[data-lec]").forEach(b=>b.onclick=()=>lecon(C.find(c=>c.id===b.dataset.lec),()=>chapitre(ch)));
 const carte=()=>`<section class="copie"><h2>Mes cours</h2><p>Les ${C.length} leçons vues depuis septembre, avec l'essentiel de chacune.</p><div class="row"><button class="btn go" id="mesCours">Retrouver un cours</button></div></section>`;
-return {ouvrir,boutons,brancher,carte};
+return {recevoir,ouvrir,boutons,brancher,carte};
 };

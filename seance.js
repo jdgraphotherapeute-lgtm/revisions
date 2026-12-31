@@ -23,14 +23,21 @@ const dans=s=>{const [a,m,j]=s.split("-").map(Number),n=new Date();return Math.r
 
 /* ---------- les devoirs ---------- */
 const GENRES={devoir:"Devoir à faire",controle:"Contrôle",cours:"Leçon vue en classe"};
-const sansHash=()=>{try{history.replaceState(null,"",location.pathname)}catch(e){location.hash=""}};
+const sansHash=()=>{try{history.replaceState(null,"",location.pathname+(P.cle?"#k="+P.cle:""))}catch(e){location.hash=""}};
 const cle=d=>[d.mat,d.txt,d.pour].join("|");
 function propre(d){
   if(!d||typeof d!=="object")return null;
   const txt=String(d.txt||"").trim().slice(0,300);if(!txt)return null;
-  return {mat:MATS.includes(d.mat)?d.mat:"Autre",txt,pour:/^\d{4}-\d\d-\d\d$/.test(d.pour)?d.pour:"",g:GENRES[d.g]?d.g:"devoir",chap:CH.some(c=>c.id===d.chap)?d.chap:""};
+  return {mat:MATS.includes(d.mat)?d.mat:"Autre",txt,pour:/^\d{4}-\d\d-\d\d$/.test(d.pour)?d.pour:"",g:GENRES[d.g]?d.g:"devoir",chap:CH.some(c=>c.id===d.chap)?d.chap:"",...(d.moi?{moi:1}:d.auto?{auto:1}:{})};
 }
 function ajouter(l){let n=0;for(const x of l){const d=propre(x);if(d&&!P.dv.some(y=>cle(y)===cle(d))){P.dv.push(d);n++;if(d.g==="cours"&&d.chap&&d.mat!=="Autre"&&(d.pour||"")>=(P.coursD[d.mat]||"")){P.cours[d.mat]=d.chap;P.coursD[d.mat]=d.pour||""}}}save();return n}
+/* La lecture du jour remplace la précédente. Ce que l'élève a ajouté lui-même reste. */
+function remplacer(l){
+  const n=l.map(d=>propre({...d,auto:1,moi:0})).filter(Boolean);
+  P.dv=P.dv.filter(d=>d.moi||!d.auto&&!n.some(x=>x.mat===d.mat&&x.pour===d.pour));ajouter(n);
+}
+/* Le soir, ce qui était à rendre aujourd'hui est passé : on propose d'abord la suite */
+const proposes=()=>{const l=devoirs(),f=l.filter(d=>!d.pour||d.pour>auj());return (f.length?f:l).slice(0,3).map(cle)};
 const tri=(a,b)=>(a.pour||"9")<(b.pour||"9")?-1:1;
 const devoirs=()=>P.dv.filter(d=>d.g==="devoir"&&(!d.pour||d.pour>=auj())).sort(tri);
 const controles=()=>P.dv.filter(d=>d.g==="controle"&&d.pour&&d.pour>=auj()).sort(tri);
@@ -152,7 +159,7 @@ function montrer(){if(!active()){if(!recente()){P.se=null;save()}majBande();A.ac
 /* ---------- le plan : toute la séance sur une page ---------- */
 const duSoir=()=>(P.se.soir||[]).map(k=>devoirs().find(d=>cle(d)===k)).filter(Boolean);
 function plan(){
-  const s=P.se,l=duSoir(),t=k=>chapDe(s[k])?chapDe(s[k]).titre:"";if(!s.soir){s.soir=devoirs().slice(0,3).map(cle);save();return plan()}
+  const s=P.se,l=duSoir(),t=k=>chapDe(s[k])?chapDe(s[k]).titre:"";if(!s.soir){s.soir=proposes();save();return plan()}
   const quoi=["Je choisis ce que je fais ce soir et je note ce que j'ai vu en cours.",
     l.length?"":t("c1")?"Rien pour demain : "+t("c1"):"Rien de noté pour demain : on prend un chapitre d'avance.",
     "Je me lève, je bois, sans écran.",t("c2")||"L'appli me propose un chapitre, et je peux en changer.","Je me lève, je bois, sans écran.",
@@ -162,11 +169,11 @@ function plan(){
   <section class="copie"><ol class="deroule">${ETAPES.map((e,i)=>`<li class="${fait(i)?"faite":i===proch?"proch":""}"><input type="checkbox" data-ok="${i}" aria-label="${esc(e.n)}, étape ${i+1} : fait" ${fait(i)?"checked":""}>
     <div><strong>${i+1}. ${esc(e.n)}</strong> <small>${e.min} min</small>${quoi[i]?`<p>${esc(quoi[i])}</p>`:""}${i===1?l.map((d,k)=>`<label class="dv"><input type="checkbox" data-f="${k}" ${s.faits.includes(cle(d))?"checked":""}> <span><strong>${esc(d.mat)}</strong> ${esc(d.txt)}<small>${d.pour?"Pour "+esc(jour(d.pour)):"Sans date"}</small></span></label>`).join(""):""}</div>
     <button class="btn ${i===proch?"go":""}" data-va="${i}" aria-label="${fait(i)?"Revoir":"Commencer"} l'étape ${i+1}">${fait(i)?"Revoir":"Commencer"}</button></li>`).join("")}</ol></section>
-  <div class="row"><button class="btn" id="zero">Recommencer au début</button><button class="btn" id="acc">Aller à l'accueil</button></div><div id="sur"></div>`);
+  <div class="row"><button class="btn" id="zero">Recommencer au début</button><button class="btn" data-sac>Mon sac</button><button class="btn" id="acc">Aller à l'accueil</button></div><div id="sur"></div>`);
   app.querySelectorAll("[data-va]").forEach(b=>b.onclick=()=>aller(+b.dataset.va));
   app.querySelectorAll("[data-ok]").forEach(b=>b.onchange=()=>{const i=+b.dataset.ok;cocher(i,b.checked);if(i===1)s.faits=b.checked?l.map(cle):[];save();garder(plan)});
   app.querySelectorAll("[data-f]").forEach(b=>b.onchange=()=>{const k=cle(l[b.dataset.f]);s.faits=s.faits.filter(x=>x!==k);if(b.checked)s.faits.push(k);cocher(1,l.every(d=>s.faits.includes(cle(d))));garder(plan)});
-  $("#acc").onclick=()=>{A.accueil();majBande()};
+  $("#acc").onclick=()=>{A.accueil();majBande()};A.sac().brancher(voirPlan);
   $("#zero").onclick=()=>{$("#sur").innerHTML=`<section class="copie"><p>Toutes les cases seront décochées et l'heure et demie repart à zéro. Tes devoirs et tes résultats aux questions sont gardés.</p><div class="row"><button class="btn go" id="oui">Oui, recommencer</button><button class="btn" id="non">Non</button></div></section>`;
     $("#oui").onclick=()=>demarrer({soir:s.soir,vus:s.vus,nouveaux:s.nouveaux});$("#non").onclick=()=>$("#sur").innerHTML="";$("#sur").scrollIntoView({block:"nearest"})};
 }
@@ -174,8 +181,8 @@ function plan(){
 function ligneDevoir(d,i,s){return `<label class="dv"><input type="checkbox" data-d="${i}" ${s.soir.includes(cle(d))?"checked":""}> <span><strong>${esc(d.mat)}</strong> ${esc(d.txt)}<small>${d.pour?"Pour "+esc(jour(d.pour)):"Sans date"}</small></span></label>`}
 function prepare(){
   const s=P.se,l=devoirs();
-  if(!s.soir)s.soir=l.slice(0,3).map(cle);
-  page(`<section class="copie"><h2>Qu'est-ce qu'il y a à faire ce soir ?</h2>
+  if(!s.soir)s.soir=proposes();
+  page(`<section class="copie"><h2>Qu'est-ce qu'il y a à faire ce soir ?</h2>${A.sac().fraicheur()}
    ${l.length?`<div class="grille">${l.map((d,i)=>ligneDevoir(d,i,s)).join("")}</div><p class="note">Garde trois choses au plus.</p>`:`<p>Aucun devoir noté ici. Regarde ton agenda ou Pronote, et ajoute ce que tu dois faire. S'il n'y a rien, passe à la suite.</p>`}
    ${controles().map(d=>`<p class="enonce">Contrôle ${esc(jour(d.pour))} : ${esc(d.mat)}, ${esc(d.txt)}</p>`).join("")}
    <details><summary>Ajouter un devoir ou un contrôle</summary>${formulaire()}</details>
@@ -186,7 +193,7 @@ function prepare(){
    ${s.ouvert?`<div class="etape"><h3>${esc(s.ouvert)}</h3><div class="choices">${CH.filter(c=>c.mat===s.ouvert).map(c=>`<button class="choice ${s.vus.includes(c.id)?"ok":""}" aria-pressed="${s.vus.includes(c.id)}" data-c="${c.id}">${esc(c.titre)}</button>`).join("")}</div>
      <div class="form"><label>Il n'est pas dans la liste ? Écris juste le titre de la leçon<input id="nouv" maxlength="80"></label><button class="btn" id="okN">Noter</button><label>Tu as deux minutes ? Prends ta page en photo<input type="file" id="ph" accept="image/*" multiple></label><div class="row"><button class="btn" id="env" hidden></button><a class="btn lien" id="envM" hidden>Ouvrir un mail à maman</a></div><p class="note" id="msgPh" role="status"></p></div></div>`:""}
    ${s.nouveaux.length?`<p>Leçons à ajouter dans l'appli : <strong>${s.nouveaux.map(esc).join(" ; ")}</strong></p>`:""}</section>${suite("C'est prêt")}`);
-  brancherSuite();brancherFormulaire(d=>{const x=propre(d);if(ajouter([d])&&x.g==="devoir"&&s.soir.length<3)s.soir.push(cle(x));save();prepare()});
+  brancherSuite();brancherFormulaire(d=>{const x=propre(d);if(ajouter([{...d,moi:1}])&&x.g==="devoir"&&s.soir.length<3)s.soir.push(cle(x));save();prepare()});
   app.querySelectorAll("[data-d]").forEach(b=>b.onchange=()=>{const k=cle(l[b.dataset.d]);s.soir=b.checked?[...s.soir,k]:s.soir.filter(x=>x!==k);save()});
   $("#okLien").onclick=()=>{const r=decoder($("#lien").value);if(!r){$("#msgLien").textContent="Ce lien n'est pas complet. Copie-le en entier, puis réessaie.";return}recevoir(r);s.soir=null;prepare()};
   app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{s.ouvert=s.ouvert===b.dataset.m?null:b.dataset.m;save();garder(prepare)});
@@ -260,12 +267,12 @@ function bilan(){
   page(`<section class="copie"><h2>Bilan</h2><ul class="recap" id="lb">${texteBilan().map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
    <div class="form"><label>Une chose que tu as comprise ce soir, ou une question à poser demain<input id="mot" maxlength="200" value="${esc(s.mot||"")}"></label></div>
    ${r>=5?`<p class="enonce">Il te reste ${r} minutes d'étude. Tu peux refaire dix questions, ou lire.</p><div class="row"><button class="btn" id="encore">Dix questions de plus</button></div>`:""}
-   <p>Prépare ton sac pour demain, puis envoie ton bilan.</p>
+   <p>Prépare ton sac : coche chaque chose quand elle est dedans. Ensuite, envoie ton bilan.</p><div class="enSac" id="monSac"></div><div class="row"><button class="btn" data-sac>Corriger la liste</button></div>
    <div class="row"><a class="btn go lien" id="mail">Envoyer mon bilan à maman</a><button class="btn" id="fini">Terminer la séance</button></div></section>`);
   const maj=()=>{$("#mail").href=`mailto:${P.mail||""}?subject=${encodeURIComponent("Mon étude du "+jour(auj()))}&body=${encodeURIComponent(texteBilan().join("\n"))}`};maj();
   $("#mot").oninput=()=>{s.mot=$("#mot").value.trim();save();maj()};
   if($("#encore"))$("#encore").onclick=()=>quiz({id:"mix",mat:"",titre:"Mélange du soir",fiche:"plusieurs fiches",quiz:serie()},10);
-  $("#fini").onclick=finir;
+  $("#fini").onclick=finir;A.sac().poser($("#monSac"));A.sac().brancher(montrer);
 }
 
 /* ---------- formulaire commun ---------- */
@@ -309,5 +316,5 @@ function ouvrir(){
   active()?montrer():A.accueil();
 }
 window.addEventListener("hashchange",()=>{if(/^#(maman$|d=)/.test(location.hash))ouvrir()});
-return {recentes,propre,devine,active,montrer,carte,brancher,ouvrir,maison:()=>active()?montrer():A.accueil(),lirePronote,coder,decoder};
+return {auj,jour,cle,devoirs,remplacer,recentes,propre,devine,active,montrer,carte,brancher,ouvrir,maison:()=>active()?montrer():A.accueil(),lirePronote,coder,decoder};
 };
