@@ -267,12 +267,12 @@ function bilan(){
   page(`<section class="copie"><h2>Bilan</h2><ul class="recap" id="lb">${texteBilan().map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
    <div class="form"><label>Une chose que tu as comprise ce soir, ou une question à poser demain<input id="mot" maxlength="200" value="${esc(s.mot||"")}"></label></div>
    ${r>=5?`<p class="enonce">Il te reste ${r} minutes d'étude. Tu peux refaire dix questions, ou lire.</p><div class="row"><button class="btn" id="encore">Dix questions de plus</button></div>`:""}
-   <p>Prépare ton sac pour demain, puis envoie ton bilan.</p><div class="row"><button class="btn" data-sac>Voir la liste de mon sac</button></div>
+   <p>Prépare ton sac : coche chaque chose quand elle est dedans. Ensuite, envoie ton bilan.</p><div class="enSac" id="monSac"></div><div class="row"><button class="btn" data-sac>Corriger la liste</button></div>
    <div class="row"><a class="btn go lien" id="mail">Envoyer mon bilan à maman</a><button class="btn" id="fini">Terminer la séance</button></div></section>`);
   const maj=()=>{$("#mail").href=`mailto:${P.mail||""}?subject=${encodeURIComponent("Mon étude du "+jour(auj()))}&body=${encodeURIComponent(texteBilan().join("\n"))}`};maj();
   $("#mot").oninput=()=>{s.mot=$("#mot").value.trim();save();maj()};
   if($("#encore"))$("#encore").onclick=()=>quiz({id:"mix",mat:"",titre:"Mélange du soir",fiche:"plusieurs fiches",quiz:serie()},10);
-  $("#fini").onclick=finir;A.sac().brancher(montrer);
+  $("#fini").onclick=finir;A.sac().poser($("#monSac"),"h3");A.sac().brancher(montrer);
 }
 
 /* ---------- formulaire commun ---------- */
