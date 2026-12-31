@@ -62,6 +62,10 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .grille input{width:22px;height:22px}.grille b{color:var(--ok);white-space:nowrap}
 .bande{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule)}.bande .bar{height:5px;border-radius:0}
 .bande-in{max-width:780px;margin:0 auto;padding:6px max(16px,4vw);display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center}.bande .retour{text-align:start;margin-inline-end:auto}.bande .retour span{font-weight:400;color:var(--soft)}
+.ici{margin-inline-end:auto}
+.deroule{list-style:none;margin:0;padding:0;display:grid}.deroule li{display:grid;grid-template-columns:28px 1fr auto;gap:4px 12px;align-items:start;padding:14px 8px;border-bottom:1px solid var(--rule)}.deroule li:last-child{border-bottom:0}.deroule li>.btn{align-self:center}
+.deroule input[type=checkbox]{width:24px;height:24px;margin:2px 0 0}.deroule p{margin:2px 0 0}.deroule small{color:var(--soft)}.deroule .dv{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:8px 0}.deroule .proch{background:var(--bg);border-radius:12px}.deroule .faite>div>strong{color:var(--soft);text-decoration:line-through}
+@media(max-width:520px){.deroule li{grid-template-columns:28px 1fr}.deroule li>.btn{grid-column:2;justify-self:start}}
 .reste{font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}.reste.fini{color:var(--bad)}
 .form{display:grid;gap:10px;padding-top:8px}.form label{display:grid;gap:4px}.form .btn{justify-self:start}
 input:not([type=checkbox]),select,textarea{font:inherit;color:inherit;width:100%;min-height:46px;background:var(--paper);border:1.5px solid var(--rule);border-radius:10px;padding:8px 12px}
@@ -267,14 +271,14 @@ function guide(c){
   const steps=$("#steps");
   etapes(steps,G.etapes,()=>{
     P.g[c.id]=true;save();
-    steps.insertAdjacentHTML("beforeend",`<div class="bravo">Tu l'as trouvé toi-même.</div><p>${esc(G.fin)}</p><div class="row"><button class="btn go" id="vQ">Passer aux questions</button><button class="btn" id="vC">Retour au chapitre</button></div>`);
+    steps.insertAdjacentHTML("beforeend",`<div class="bravo">Tu l'as trouvé toi-même.</div><p>${esc(G.fin)}</p><div class="row"><button class="btn go" id="vQ">Passer aux questions</button><button class="btn" id="vR">Refaire l'exercice</button><button class="btn" id="vC">Retour au chapitre</button></div>`);$("#vR").onclick=()=>guide(c);
     $("#vQ").onclick=()=>quiz(c,SERIE);$("#vC").onclick=()=>chapitre(c);$("#vQ").scrollIntoView({behavior:smooth(),block:"center"});
   });
   window.scrollTo({top:0});
 }
 
 function quiz(c,n){
-  const qs=tirer(c.quiz,n);let i=0,essais=0,pts=0,rates=[];
+  const qs=tirer(c.quiz,n),notees=new Set();let i=0,essais=0,pts=0,rates=[];
   const back=()=>c.id==="mix"?SE.maison():chapitre(c);
   app.innerHTML=`<button class="retour" id="ret">← ${c.id==="mix"?(SE.active()?"Ma séance":"Tous les chapitres"):esc(c.titre)}</button><section class="copie" id="qz"></section>`;
   $("#ret").onclick=back;
@@ -289,12 +293,14 @@ function quiz(c,n){
       $("#re").onclick=()=>quiz(c,n);$("#fin").onclick=SE.maison;return}
     const x=qs[i];essais=0;
     const opts=mix(x.choix.map((t,k)=>({t,ok:k===x.bonne})));
-    box.innerHTML=`<div class="bar"><i style="width:${p}%"></i></div><p class="note">Question ${i+1} sur ${N} · ${p} %${x.src?" · "+esc(x.src.titre):""}</p><h3>${esc(x.q)}</h3><div class="choices"></div><div class="out"></div>`;
+    box.innerHTML=`<div class="bar"><i style="width:${p}%"></i></div><p class="note">Question ${i+1} sur ${N} · ${p} %${x.src?" · "+esc(x.src.titre):""}</p><h3>${esc(x.q)}</h3><div class="choices"></div><div class="out"></div>${i?`<div class="row"><button class="retour" id="prec">← Question précédente</button><button class="retour" id="deb">Revenir à la première</button></div>`:""}`;
+    if(i){$("#prec").onclick=()=>{i--;q()};$("#deb").onclick=()=>{i=0;q()}}
     const ch=box.querySelector(".choices"),out=box.querySelector(".out");
     opts.forEach(o=>{const b=document.createElement("button");b.className="choice";b.textContent=o.t;
       b.onclick=()=>{essais++;
         if(o.ok){b.classList.add("ok");ch.querySelectorAll("button").forEach(y=>y.disabled=true);P.vu[x.k]=1;
-          if(essais===1){pts++;P.su[x.k]=1}else rates.push({q:x.q,fiche:(x.src||c).fiche});save();
+          /* Une question refaite en revenant en arrière ne compte pas deux fois */
+          if(notees.has(i));else if(essais===1){pts++;P.su[x.k]=1}else rates.push({q:x.q,fiche:(x.src||c).fiche});notees.add(i);save();
           out.innerHTML=`<p class="fb ok">Oui. ${esc(x.ex)}</p>${x.coeur?`<p class="coeur">Par cœur : ${esc(x.coeur)}</p>`:""}<div class="row" style="margin-top:8px"><button class="btn go" id="nx">${i+1<N?"Question suivante":"Voir mon résultat"}</button></div>`;
           $("#nx").onclick=()=>{i++;q()};$("#nx").focus()}
         else{b.classList.add("non");b.disabled=true;
