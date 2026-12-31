@@ -472,3 +472,54 @@ C("t02","Technologie","Capteurs et chaînes fonctionnelles","ta synthèse de la 
   ["Un capteur de température donne une tension qui varie de façon continue. Quel signal est-ce ?",["un signal analogique","un signal logique","un signal lumineux"],"Il peut prendre toutes les valeurs entre deux limites.","Un signal analogique varie de façon continue."],
   ["Sur une carte programmable, où branche-t-on un capteur ?",["sur une entrée","sur une sortie","sur le moteur"],"L'information entre dans la carte.","Un capteur se branche sur une entrée, un actionneur se commande depuis une sortie.","Capteur → entrée · actionneur → sortie"],
   ["Quel élément distribue l'énergie au moteur quand la carte le demande ?",["un relais ou un transistor","un capteur","une roue"],"Il joue le rôle d'un interrupteur commandé.","Le relais ou le transistor laisse passer l'énergie quand il reçoit l'ordre : c'est « distribuer »."]]);
+
+/* ---------- 31 décembre 2026 : leçons vues depuis septembre qui n'avaient pas d'exercices ---------- */
+C("f08","Français","L'autobiographie","ton cours de la séquence 1, « Regards sur soi »",null,
+ [["Dans une autobiographie, qui est le personnage principal ?",["l'auteur lui-même","un personnage inventé","un ami de l'auteur"],"« Auto » veut dire soi-même.","L'auteur, le narrateur et le personnage sont la même personne.","Auteur = narrateur = personnage"],
+  ["Qu'est-ce que le pacte autobiographique ?",["la promesse de dire la vérité sur sa vie","un contrat avec l'éditeur","la promesse de n'écrire que des poèmes"],"Rousseau le fait au début des Confessions.","L'auteur s'engage devant le lecteur à raconter sincèrement sa vie."],
+  ["Quel texte est une autobiographie ?",["Les Confessions, de Rousseau","Le Feu, de Barbusse","un roman policier à la 1re personne"],"Dire « je » ne suffit pas.","Rousseau raconte sa propre vie. Le Feu est un roman."],
+  ["Dans « À six ans, je croyais aux fées », combien y a-t-il de « je » ?",["deux : l'adulte qui raconte et l'enfant raconté","un seul","trois"],"Qui écrit ? Qui a six ans ?","Le « je » narrateur est adulte, le « je » personnage est enfant."],
+  ["Pour quelle raison écrit-on souvent une autobiographie ?",["pour se connaître et laisser un témoignage","pour raconter la vie d'un roi","pour inventer un monde"],"Pense à ce que gagne celui qui écrit.","On écrit pour se comprendre, témoigner, se justifier ou garder ses souvenirs."],
+  ["Quelle est la différence entre une biographie et une autobiographie ?",["la biographie est écrite par quelqu'un d'autre","la biographie est inventée","la biographie est plus courte"],"Que veut dire « auto » ?","Dans une biographie, l'auteur raconte la vie d'une autre personne."],
+  ["Persepolis, de Marjane Satrapi, est…",["une bande dessinée autobiographique","un roman historique","une biographie"],"Marjane raconte son enfance en Iran.","L'autrice raconte sa propre vie en bande dessinée."],
+  ["Comment appelle-t-on un récit écrit au jour le jour ?",["un journal intime","des mémoires","une biographie"],"On y écrit la date.","Le journal s'écrit au fil des jours ; l'autobiographie s'écrit longtemps après."]]);
+
+C("hg09","Histoire-Géo-EMC","Révolutions russes et traités de paix","ton cours sur les conséquences de la guerre",null,
+ [["En quelle année ont lieu les deux révolutions russes ?",["1917","1914","1919"],"La guerre n'est pas encore finie.","Février et octobre 1917.","1917 : révolutions russes"],
+  ["Que se passe-t-il en février 1917 en Russie ?",["le tsar Nicolas II abdique","Lénine prend le pouvoir","Staline prend le pouvoir"],"C'est la première des deux révolutions.","Le tsar quitte le pouvoir. Lénine le prend en octobre."],
+  ["Qui prend le pouvoir en octobre 1917 ?",["Lénine et les bolcheviks","le tsar","Hitler"],"Ce sont des communistes.","Les bolcheviks, dirigés par Lénine, prennent le pouvoir."],
+  ["Quel traité est signé avec l'Allemagne le 28 juin 1919 ?",["le traité de Versailles","le traité de Rome","les accords de Matignon"],"Il est signé dans un château.","Le traité de Versailles fixe la paix avec l'Allemagne.","28 juin 1919 : traité de Versailles"],
+  ["Que doit accepter l'Allemagne en 1919 ?",["perdre des territoires et payer des réparations","garder toute son armée","diriger la Société des Nations"],"Elle est jugée responsable de la guerre.","Elle perd l'Alsace-Moselle et d'autres territoires, paie et limite son armée."],
+  ["Comment les Allemands appellent-ils ce traité ?",["le Diktat","la Victoire","le Pacte"],"Ils n'ont pas pu le discuter.","Ils le vivent comme une paix imposée. Hitler s'en servira."],
+  ["À quoi sert la Société des Nations ?",["à maintenir la paix","à reconstruire les villes","à gouverner l'Allemagne"],"C'est l'ancêtre de l'ONU.","Elle doit régler les conflits par la discussion."],
+  ["Que deviennent les empires d'Autriche-Hongrie et ottoman ?",["ils disparaissent et de nouveaux États naissent","ils s'agrandissent","ils ne changent pas"],"La carte de l'Europe change beaucoup.","De nouveaux pays apparaissent, comme la Tchécoslovaquie."]]);
+
+C("a02","Anglais","Questions et prétérit","ton cours d'anglais, de septembre à décembre",null,
+ [["Comment dit-on « Où es-tu allé ? »",["Where did you go?","Where did you went?","Where you went?"],"Après did, le verbe reprend sa base.","Where + did + you + go.","WH + auxiliaire + sujet + verbe"],
+  ["Mets à la négation : « I saw him. »",["I didn't see him.","I didn't saw him.","I not saw him."],"Après didn't, base verbale.","didn't + see."],
+  ["Comment dit-on « Il y avait deux chiens » ?",["There were two dogs.","There was two dogs.","There are two dogs."],"Deux chiens : pluriel, au passé.","There were + pluriel."],
+  ["« I was sleeping when the phone rang. » Quelle action était en cours ?",["dormir","le téléphone qui sonne","les deux"],"Cherche was + -ing.","was sleeping : l'action en cours. rang : l'action soudaine."],
+  ["Que faisais-tu à 21 h ?",["What were you doing at 9 pm?","What did you doing at 9 pm?","What was you doing at 9 pm?"],"Avec you, on emploie were.","were + you + verbe-ing."],
+  ["Quel mot pour demander « pourquoi » ?",["why","when","who"],"La réponse commence par because.","Why…? Because…"],
+  ["Quelle phrase est au prétérit simple ?",["She played tennis yesterday.","She plays tennis.","She is playing tennis."],"Cherche -ed et un moment passé.","play + ed, avec yesterday."],
+  ["Comment réponds-tu « oui » à « Did you travel last summer? »",["Yes, I did.","Yes, I traveled did.","Yes, I do."],"On reprend l'auxiliaire de la question.","Did → Yes, I did / No, I didn't."]]);
+
+C("a03","Anglais","Modaux : should, may, might, must, can't","ton cours de novembre sur Paul",null,
+ [["Donne un conseil : « Tu devrais dormir. »",["You should sleep.","You should to sleep.","You shoulds sleep."],"Après un modal, base verbale sans to.","should + sleep.","Modal + base verbale"],
+  ["« He might be late. » Que veut-on dire ?",["il sera peut-être en retard","il est sûrement en retard","il ne peut pas être en retard"],"might = possible.","might exprime une possibilité."],
+  ["« She must be tired. » Que veut-on dire ?",["elle est sûrement fatiguée","elle n'est pas fatiguée","elle est peut-être fatiguée"],"On en est presque sûr.","must peut exprimer une forte probabilité."],
+  ["Comment dit-on « Ce n'est pas possible que ce soit vrai » ?",["It can't be true.","It mustn't be true.","It shouldn't be true."],"L'impossible se dit avec can.","can't be = c'est impossible."],
+  ["Comment dit-on « Paul ne devrait pas manger de frites » ?",["Paul shouldn't eat chips.","Paul doesn't should eat chips.","Paul shouldn't eats chips."],"On colle not au modal.","shouldn't + eat."],
+  ["Quelle phrase est correcte ?",["He may come.","He mays come.","He may comes."],"Pas de s, nulle part.","Un modal ne prend jamais de s, et le verbe reste à la base."],
+  ["Quel mot est le moins sûr ?",["might","must","can't"],"must et can't sont presque certains.","might laisse un vrai doute."],
+  ["Mets à la question : « I should call her. »",["Should I call her?","Do I should call her?","Should call I her?"],"On inverse le modal et le sujet.","Should + I + call."]]);
+
+C("e02","Espagnol","Le passé composé","ton cours d'espagnol de septembre",null,
+ [["Comment dit-on « j'ai parlé » ?",["he hablado","ha hablado","soy hablado"],"Première personne de haber.","he + hablado.","he, has, ha, hemos, habéis, han"],
+  ["Quel est le participe passé de « comer » ?",["comido","comado","comiendo"],"Verbe en -er.","-er et -ir donnent -ido."],
+  ["Quel est le participe passé de « hacer » ?",["hecho","hacido","hizo"],"Il est irrégulier.","hacer → hecho.","hecho, dicho, visto, puesto, escrito"],
+  ["Comment dit-on « nous avons vu » ?",["hemos visto","habéis visto","hemos veído"],"ver est irrégulier.","hemos + visto."],
+  ["Comment dit-on « elle est allée » ?",["ha ido","es ida","ha ida"],"L'auxiliaire est toujours haber.","ha + ido, sans accord."],
+  ["Quel est le participe passé de « decir » ?",["dicho","decido","diciendo"],"Il ressemble à hecho.","decir → dicho."],
+  ["« Han escrito una carta. » Qui a écrit ?",["ils ou elles","vous","nous"],"Regarde la fin : -n.","han : 3e personne du pluriel."],
+  ["Comment dit-on « tu as vécu » ?",["has vivido","ha vivido","has vivado"],"vivir est en -ir.","has + vivido."]]);
