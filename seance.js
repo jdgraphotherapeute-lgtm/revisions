@@ -6,7 +6,7 @@ const {CH,ORDRE,P,save,esc,mix,app,pc,chapitre,cartes,quiz}=A;
 const $=s=>document.querySelector(s);
 const URL_APPLI="https://jdgraphotherapeute-lgtm.github.io/revisions/";
 const MATS=[...ORDRE,"Autre"];
-P.dv=P.dv||[];P.cours=P.cours||{};
+P.dv=P.dv||[];P.cours=P.cours||{};P.coursD=P.coursD||{};
 
 /* min = durée prévue ; mini = durée la plus courte quand on a pris du retard */
 const ETAPES=[
@@ -30,7 +30,7 @@ function propre(d){
   const txt=String(d.txt||"").trim().slice(0,300);if(!txt)return null;
   return {mat:MATS.includes(d.mat)?d.mat:"Autre",txt,pour:/^\d{4}-\d\d-\d\d$/.test(d.pour)?d.pour:"",g:GENRES[d.g]?d.g:"devoir",chap:CH.some(c=>c.id===d.chap)?d.chap:""};
 }
-function ajouter(l){let n=0;for(const x of l){const d=propre(x);if(d&&!P.dv.some(y=>cle(y)===cle(d))){P.dv.push(d);n++;if(d.g==="cours"&&d.chap&&d.mat!=="Autre")P.cours[d.mat]=d.chap}}save();return n}
+function ajouter(l){let n=0;for(const x of l){const d=propre(x);if(d&&!P.dv.some(y=>cle(y)===cle(d))){P.dv.push(d);n++;if(d.g==="cours"&&d.chap&&d.mat!=="Autre"&&(d.pour||"")>=(P.coursD[d.mat]||"")){P.cours[d.mat]=d.chap;P.coursD[d.mat]=d.pour||""}}}save();return n}
 const tri=(a,b)=>(a.pour||"9")<(b.pour||"9")?-1:1;
 const devoirs=()=>P.dv.filter(d=>d.g==="devoir"&&(!d.pour||d.pour>=auj())).sort(tri);
 const controles=()=>P.dv.filter(d=>d.g==="controle"&&d.pour&&d.pour>=auj()).sort(tri);
@@ -43,12 +43,15 @@ function decoder(t){
     const o=Array.isArray(l)?{l}:l;return o&&Array.isArray(o.l)?{l:o.l.slice(0,60),m:MAIL.test(o.m)?o.m:""}:null}catch(e){return null}}
 
 /* ---------- lire un texte copié depuis Pronote ---------- */
+/* Pronote abrège les mois : janv., févr., avr., juil., sept., oct., nov., déc. */
+const long=s=>s.replace(/\b(\d{1,2}(?:er)? )(janv|fevr|avr|juil|sept|oct|nov|dec)\.?(?=\s|$)/g,(x,a,m)=>a+MOIS.find(y=>y.startsWith(m)));
 const sans=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const ALIAS=[["Maths",/^(mathematiques|maths?)\b/],["Français",/^francais\b/],["Histoire-Géo-EMC",/^(histoire|geographie|hist\.?|hg|emc|enseignement moral|ens\. ?moral)\b/],
- ["Physique-chimie",/^(physique|phys\.?)\b/],["SVT",/^(svt|s\.v\.t|sciences (de la )?vie|sciences vie)/],["Technologie",/^(techno|technologie)\b/],["Anglais",/^(anglais|lv1)\b/],["Espagnol",/^(espagnol|lv2)\b/]];
+ ["Physique-chimie",/^(physique|phys\.?)\b/],["SVT",/^(svt|s\.v\.t|sciences (de la )?vie|sciences vie)/],["Technologie",/^(techno|technologie)\b/],["Anglais",/^(anglais|lv1)\b/],["Espagnol",/^(espagnol|lv2)\b/],
+ ["Autre",/^(education musicale|musique|arts plastiques|ed\.? ?physique|eps|latin|grec)\b/]];
 const MOIS=["janvier","fevrier","mars","avril","mai","juin","juillet","aout","septembre","octobre","novembre","decembre"];
 function lireDate(t){
-  const s=sans(t);let j,m,a,k;
+  const s=long(sans(t));let j,m,a,k;
   if(k=s.match(/\b(\d{1,2})(?:er)? (janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)(?: (\d{4}))?/)){j=+k[1];m=MOIS.indexOf(k[2]);a=+k[3]||0}
   else if(k=s.match(/\bpour .{0,14}?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/)||s.match(/^\D{0,12}(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s*$/)){j=+k[1];m=+k[2]-1;a=+k[3]||0;if(a&&a<100)a+=2000}
   else return null;
@@ -56,7 +59,7 @@ function lireDate(t){
   if(!a){const n=new Date();a=n.getFullYear();if(new Date(a,m,j)<new Date(n-60*864e5))a++}
   return iso(new Date(a,m,j));
 }
-const estControle=t=>/\b(controle|evaluation|eval|interro\w*|ds|devoir surveille|devoir sur table|brevet blanc)\b/.test(sans(t));
+const estControle=t=>/\b(controle|evaluations?|eval|interro\w*|ds|devoir surveille|devoir sur table|brevet blanc)\b/.test(sans(t));
 let bloc="devoir";
 const genre=t=>estControle(t)&&bloc!=="cours"?"controle":bloc;
 /* Une ligne « Contenu » ou « Travail à faire » change la nature de ce qui suit. Une ligne de date vaut pour tout ce qui suit ; une ligne qui commence par une matière ouvre un devoir */
@@ -64,7 +67,7 @@ function lirePronote(t){
   const out=[];let pour="",cur=null;bloc="devoir";
   const pousse=()=>{if(cur){cur.txt=cur.txt.trim();if(cur.txt){cur.g=genre(cur.txt);out.push(cur)}}cur=null};
   for(const brut of t.split(/\r?\n/)){
-    const l=brut.trim();if(!l||/^(non fait|fait|voir (le|plus).*)$/i.test(l))continue;
+    const l=brut.trim();if(!l||/^(non fait|fait|voir (le|plus).*|répondre au qcm|(m|mme|mlle)\.? [A-ZÉÈ' -]+\.?|\d{1,2}h\d\d( à \d{1,2}h\d\d)?|total|lu|cours|correction)$/i.test(l))continue;
     if(/^(contenus?|contenu et ressources|contenu des? cours|cours du .*|vu en (classe|cours))\s*:?$/.test(sans(l))||/^cours du /.test(sans(l))){pousse();bloc="cours";pour=lireDate(l)||"";continue}
     if(/^(travail (a faire|personnel).*|devoirs?|a faire)\s*:?$/.test(sans(l))||/^(travail a faire )?pour (le )?(lundi|mardi|mercredi|jeudi|vendredi|samedi|\d)/.test(sans(l))){pousse();bloc="devoir";pour=lireDate(l)||pour;continue}
     const a=ALIAS.find(x=>x[1].test(sans(l))),d=lireDate(l);
@@ -84,6 +87,9 @@ function devine(d){
   for(const c of CH.filter(c=>c.mat===d.mat)){const m=mots(c.titre),k=m.filter(w=>t.includes(w)).length/m.length;if(k>n){n=k;best=c}}
   return n>=.4?{...d,chap:best.id}:d;
 }
+
+/* Du contenu des cours, on garde les deux dernières leçons reconnues par matière */
+function recentes(l){const n={};return [...l.filter(d=>d.g!=="cours"),...l.filter(d=>d.g==="cours"&&d.chap).sort((a,b)=>tri(b,a)).filter(d=>(n[d.mat]=(n[d.mat]||0)+1)<=2)]}
 
 /* ---------- quel chapitre travailler ? ---------- */
 const chapDe=id=>CH.find(c=>c.id===id);
@@ -155,8 +161,8 @@ function prepare(){
   app.querySelectorAll("[data-d]").forEach(b=>b.onchange=()=>{const k=cle(l[b.dataset.d]);s.soir=b.checked?[...s.soir,k]:s.soir.filter(x=>x!==k);save()});
   $("#okLien").onclick=()=>{const r=decoder($("#lien").value);if(!r){$("#msgLien").textContent="Ce lien n'est pas complet. Copie-le en entier, puis réessaie.";return}recevoir(r);s.soir=null;prepare()};
   app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{s.ouvert=s.ouvert===b.dataset.m?null:b.dataset.m;save();garder(prepare)});
-  app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const c=chapDe(b.dataset.c);if(s.vus.includes(c.id))s.vus=s.vus.filter(x=>x!==c.id);else{s.vus.push(c.id);P.cours[c.mat]=c.id}save();garder(prepare)});
-  $("#okCol").onclick=()=>{const r=lirePronote($("#colE").value).map(devine);if(!r.length){$("#msgCol").textContent="Je n'ai rien reconnu. Mets une ligne par devoir, en commençant par la matière.";return}ajouter(r);s.soir=null;prepare()};
+  app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const c=chapDe(b.dataset.c);if(s.vus.includes(c.id))s.vus=s.vus.filter(x=>x!==c.id);else{s.vus.push(c.id);P.cours[c.mat]=c.id;P.coursD[c.mat]=auj()}save();garder(prepare)});
+  $("#okCol").onclick=()=>{const r=lirePronote($("#colE").value).map(devine);if(!r.length){$("#msgCol").textContent="Je n'ai rien reconnu. Mets une ligne par devoir, en commençant par la matière.";return}ajouter(recentes(r));s.soir=null;prepare()};
   if(s.ouvert)brancherPhotos(s.ouvert);
   if(s.ouvert)$("#okN").onclick=()=>{const v=$("#nouv").value.trim();if(v){s.nouveaux.push(s.ouvert+" : "+v);save();garder(prepare)}};
 }
@@ -255,7 +261,7 @@ function maman(){
   <section class="copie" ${L.length?"":"hidden"}><h2>3. Envoyer</h2><div class="form"><label>Votre adresse mail, pour que ses photos et ses bilans vous arrivent (facultatif)<input type="email" id="mm" value="${esc(monMail)}"></label></div><div class="row"><a class="btn go lien" id="env">Envoyer par mail</a><button class="btn" id="cop">Copier le lien</button></div><p class="note" id="copMsg" role="status"></p><div class="form"><label>Le lien<input id="url" readonly></label></div></section>`);
   const lien=()=>{const u=(location.hostname.endsWith("github.io")?location.href.split("#")[0]:URL_APPLI)+"#d="+coder(L.map(propre).filter(Boolean),MAIL.test(monMail)?monMail:"");$("#url").value=u;$("#env").href=`mailto:?subject=${encodeURIComponent("Ton étude")}&body=${encodeURIComponent("Ouvre ce lien au début de ton étude, tes devoirs y sont déjà :\n"+u)}`};lien();$("#mm").oninput=()=>{monMail=$("#mm").value.trim();lien()};
   $("#ret").onclick=()=>{sansHash();A.accueil()};
-  $("#lire").onclick=()=>{const r=lirePronote($("#col").value);if(!r.length){$("#msg").textContent="Je n'ai rien reconnu. Mettez une ligne par devoir, en commençant par la matière.";return}L=[...L,...r.map(devine)];maman()};
+  $("#lire").onclick=()=>{const r=lirePronote($("#col").value);if(!r.length){$("#msg").textContent="Je n'ai rien reconnu. Mettez une ligne par devoir, en commençant par la matière.";return}L=[...L,...recentes(r.map(devine))];maman()};
   brancherFormulaire(d=>{L.push(propre(d));maman()});
   app.querySelectorAll("[data-k]").forEach(b=>b.onchange=()=>{const d=L[b.closest(".ligne").dataset.i],k=b.dataset.k;d[k]=b.value;if(k==="mat"){d.chap="";garder(maman)}else lien()});
   app.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{L.splice(b.dataset.x,1);garder(maman)});
@@ -272,5 +278,5 @@ function ouvrir(){
   active()?montrer():A.accueil();
 }
 window.addEventListener("hashchange",()=>{if(/^#(maman$|d=)/.test(location.hash))ouvrir()});
-return {devine,active,montrer,carte,brancher,ouvrir,maison:()=>active()?montrer():A.accueil(),lirePronote,coder,decoder};
+return {recentes,propre,devine,active,montrer,carte,brancher,ouvrir,maison:()=>active()?montrer():A.accueil(),lirePronote,coder,decoder};
 };
