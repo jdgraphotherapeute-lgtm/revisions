@@ -73,20 +73,24 @@ const morceaux=n=>["Introduction",...n.map((p,i)=>`Partie ${i+1} : ${p}`),"Concl
 const mailto=(titre,corps)=>`mailto:?subject=${encodeURIComponent(titre)}&body=${encodeURIComponent(corps)}`;
 
 /* Le cadre commun : où j'en suis, le sujet toujours visible, un seul réflexe à la fois */
+let ouvert=null; /* { m, revoir } : le devoir en cours, pour revenir à une étape déjà passée */
+const loin=m=>Math.max(m.e,m.max||0);
 function cadre(titre,sujet,i,corps){
+  const m=ouvert.m;m.max=loin(m);
   app.innerHTML=`<button class="retour" id="ret">← ${esc(retour())}</button>
-  <section class="copie"><p class="note">Étape ${i+1} sur ${REFLEXES.length} · ${esc(titre)}</p><div class="bar"><i style="width:${Math.round(i/REFLEXES.length*100)}%"></i></div>
+  <section class="copie"><p class="note">${esc(titre)}</p><nav class="choices pas-a-pas" aria-label="Mes étapes">${REFLEXES.map((n,k)=>`<button class="choice" data-e="${k}" ${k===i?'aria-current="step"':""} ${k>m.max?"disabled":""}>${k<m.max&&k!==i?"✓ ":""}${k+1}. ${esc(n)}</button>`).join("")}</nav><p class="note">Touche une étape déjà faite pour la revoir. Ton travail est gardé.</p>
   <h2>${esc(REFLEXES[i])}</h2>${sujet?`<div class="enonce">${esc(sujet)}</div>`:""}<div id="mc" class="mc">${corps}</div><div id="ms" class="mc"></div></section>`;
-  $("#ret").onclick=maison;window.scrollTo({top:0});
+  $("#ret").onclick=maison;
+  app.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{m.e=+b.dataset.e;save();ouvert.revoir()});window.scrollTo({top:0});
 }
 function continuer(texte,f,html){
   $("#ms").innerHTML=`${html||""}<div class="row"><button class="btn go" id="suite">${esc(texte)}</button></div>`;
   $("#suite").onclick=f;voir($("#suite"));
 }
-function passer(s,i){const m=etat(s.id);m.e=i;save();ouvrirSujet(s)}
+function passer(s,i){const m=etat(s.id);m.max=Math.max(loin(m),i);m.e=i;save();ouvrirSujet(s)}
 
 /* ---------- un sujet préparé ---------- */
-function ouvrirSujet(s){[motsCles,partieDuCours,tri,plan,question,(x)=>ecrire(x),verifier][Math.min(etat(s.id).e,6)](s)}
+function ouvrirSujet(s){ouvert={m:etat(s.id),revoir:()=>ouvrirSujet(s)};[motsCles,partieDuCours,tri,plan,question,(x)=>ecrire(x),verifier][Math.min(etat(s.id).e,6)](s)}
 
 function motsCles(s){
   const total=s.mots.filter(m=>m[1]).length;let n=0;
@@ -153,7 +157,7 @@ function ecrire(s,k=0){
    <label class="mc"><span>Écris ici, ou dicte avec le micro du clavier. Tu peux aussi écrire sur ta feuille et laisser vide.</span><textarea id="tx" rows="6">${esc(m.t[k]||"")}</textarea></label>`);
   $("#tx").oninput=()=>{m.t[k]=$("#tx").value;save()};
   $("#ms").innerHTML=`<div class="row"><button class="btn go" id="suite">${dernier?"Vérifier mon texte":"Morceau suivant"}</button>${k?`<button class="btn" id="avant">Morceau d'avant</button>`:""}</div>`;
-  $("#suite").onclick=()=>{if(!dernier)ecrire(s,k+1);else if(s.id==="mien"){m.e=6;save();verifier(s)}else passer(s,6)};
+  $("#suite").onclick=()=>{if(!dernier)ecrire(s,k+1);else if(s.id==="mien"){m.e=6;save();mien()}else passer(s,6)};
   if(k)$("#avant").onclick=()=>ecrire(s,k-1);
 }
 
@@ -169,7 +173,7 @@ function verifier(s){
     $("#bilan").textContent=n===CONTROLES.length?"Les six points sont là. Ton devoir est construit.":`${n} sur ${CONTROLES.length}. Choisis un point qui manque, et corrige seulement celui-là.`;
     $("#mail").href=mailto("Développement construit : "+s.titre,`Sujet : ${s.sujet||sujetTexte(s)}\n\n${noms.map((x,k)=>x+"\n"+((m.t[k]||"").trim()||"(sur ma feuille)")).join("\n\n")}\n\nVérifié : ${n} points sur ${CONTROLES.length}.`)};
   app.querySelectorAll("[data-c]").forEach(x=>x.onchange=maj);maj();
-  $("#corr").onclick=()=>ecrire(s);
+  $("#corr").onclick=()=>{m.e=5;save();ouvert.revoir()};
   /* Deux touches pour effacer : un texte ne doit pas disparaître par erreur */
   $("#refaire").onclick=()=>{const b=$("#refaire");if(!b.dataset.sur&&ecrits){b.dataset.sur=1;b.textContent="Oui, effacer mon texte";return}delete P.m[s.id];save();s.id==="mien"?mien():ouvrirSujet(s)};
 }
@@ -186,7 +190,7 @@ function mienSujet(m){const d=m.d||{},p=lignes(d.parties).slice(0,3),r=m.r||{};
   return {id:"mien",titre:"Mon sujet",sujet:d.sujet,q:d.q,parties:p,idees:lignes(d.idees).filter(x=>r[x]).map(x=>[x,r[x]]),
    debuts:[`${d.def?"Définis le mot principal, puis pose ta question : ":"Pose ta question : "}${d.q||""}`,...p.map((x,i)=>`${i===0?"D'abord":i===p.length-1?"Enfin":"Ensuite"}, … (${x}). En effet… Par exemple…`),`Ainsi, ${d.rep||"…"}`]}}
 function mien(){
-  const m=etat("mien");m.d=m.d||{};m.r=m.r||{};
+  const m=etat("mien");ouvert={m,revoir:mien};m.d=m.d||{};m.r=m.r||{};
   if(m.e===5){ecrire(mienSujet(m));return}
   if(m.e>=6){verifier(mienSujet(m));return}
   const i=m.e,mots=(m.d.mots||"").split(",").map(x=>x.trim()).filter(Boolean);
@@ -217,7 +221,7 @@ function mien(){
 }
 
 /* ---------- l'accueil et les chapitres ---------- */
-const avance=id=>{const m=P.m[id];return !m?"":m.e>=6?"✓":m.e?`Étape ${m.e+1} sur ${REFLEXES.length}`:""};
+const avance=id=>{const m=P.m[id];return !m?"":loin(m)>=6?"✓":loin(m)?`Étape ${loin(m)+1} sur ${REFLEXES.length}`:""};
 const bouton=(id,t,petit)=>`<button class="chap" data-mt="${id}"><strong>${esc(t)}</strong><span class="pc">${avance(id)}</span><small>${esc(petit)}</small></button>`;
 function carte(){return `<section class="mat"><h2>Réussir un développement construit</h2><p class="note">Toujours les mêmes étapes : mots-clés, partie du cours, tri, plan, question et réponse. Puis tu écris un morceau à la fois. Tu peux t'arrêter et reprendre plus tard.</p>
   ${SUJETS.map(s=>bouton(s.id,s.titre,`${s.mat} · entraînement guidé`)).join("")}${bouton("mien","Mon sujet à moi","Pour un devoir donné en classe, dans n'importe quel chapitre")}</section>`}
