@@ -1,5 +1,5 @@
 /* « Mon sac » et l'arrivée automatique des devoirs.
-   donnees.txt est chiffré (AES-GCM, 256 bits). La clé n'est jamais dans ce dépôt : elle arrive une fois par le lien #k=, puis reste sur l'appareil.
+   donnees.txt est chiffré (AES-GCM, 128 bits). La clé n'est jamais dans ce dépôt : elle arrive une fois par le lien #k=, puis reste sur l'appareil.
    Contenu déchiffré : {maj:ms, l:[devoirs], edt:{"2027-01-04":["Maths",…]}, plus:{"2027-01-04":{"SVT":["la feuille à coller"]}}, cours:[leçons]} */
 window.creerSac=function(A){
 const {P,save,esc,app,SE,CO}=A,$=s=>document.querySelector(s);
@@ -36,7 +36,7 @@ async function actualiser(){
   }catch(e){essai="Je n'arrive pas à lire les nouveautés. Vérifie que l'iPad a Internet.";return false}
 }
 /* Le lien garde sa clé dans l'adresse : ajouté à l'écran d'accueil, il continue de marcher */
-function lireCle(){const m=location.hash.match(/^#k=([\w-]{43})$/);if(m&&m[1]!==P.cle){P.cle=m[1];P.maj=0;save()}
+function lireCle(){const m=location.hash.match(/^#k=([\w-]{22})$/);if(m&&m[1]!==P.cle){P.cle=m[1];P.maj=0;save()}
   if(P.cle&&!location.hash)try{history.replaceState(null,"",location.pathname+"#k="+P.cle)}catch(e){}}
 /* Sasha doit toujours savoir de quand datent les informations */
 function fraicheur(){
