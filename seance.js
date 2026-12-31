@@ -117,30 +117,59 @@ function serie(){
 }
 
 /* ---------- la séance ---------- */
-const active=()=>!!(P.se&&P.se.debut&&Date.now()-P.se.debut<3*36e5);
+const recente=()=>!!(P.se&&P.se.debut&&Date.now()-P.se.debut<3*36e5);
+const active=()=>recente()&&!P.se.close;
 const bande=document.createElement("div");bande.className="bande";bande.hidden=true;document.body.prepend(bande);
 let tic=null;
-function demarrer(){P.se={debut:Date.now(),fin:Date.now()+TOTAL*6e4,vus:[],nouveaux:[],faits:[],soir:null,su0:Object.keys(P.su).length,vu0:Object.keys(P.vu).length};aller(0)}
+/* plan = vrai quand l'élève regarde la page du plan ; ok = étapes faites, qu'on peut toujours décocher */
+function demarrer(garde){P.se={debut:Date.now(),fin:Date.now()+TOTAL*6e4,i:0,plan:true,ok:[],vus:[],nouveaux:[],faits:[],soir:null,su0:Object.keys(P.su).length,vu0:Object.keys(P.vu).length,...garde};save();montrer()}
 function aller(i){
   const e=ETAPES[i],s=P.se,reste=s.fin-Date.now()-(i<6?ETAPES[6].min*6e4:0);
-  s.i=i;s.limite=Date.now()+Math.max(e.mini*6e4,Math.min(e.min*6e4,reste));save();montrer();
+  s.i=i;s.plan=false;s.limite=Date.now()+Math.max(e.mini*6e4,Math.min(e.min*6e4,reste));save();montrer();
 }
-function finir(){P.se=null;save();majBande();A.accueil()}
+const fait=i=>(P.se.ok||[]).includes(i);
+function cocher(i,v){const s=P.se;s.ok=(s.ok||[]).filter(x=>x!==i);if(v)s.ok.push(i);save()}
+const voirPlan=()=>{P.se.plan=true;save();montrer()};
+/* Terminer ne perd rien : la séance peut être rouverte depuis l'accueil */
+function finir(){cocher(6,true);P.se.close=true;save();majBande();A.accueil()}
 function majBande(){
   clearInterval(tic);
   if(!active()){bande.hidden=true;return}
   const s=P.se,e=ETAPES[s.i];bande.hidden=false;
-  bande.innerHTML=`<div class="bande-in"><button class="retour" id="bM"><span>Étape ${s.i+1} sur 7</span> <strong>${esc(e.n)}</strong></button><span class="reste" id="bT"></span>${s.i<6?`<button class="btn" id="bS">Étape suivante</button>`:""}</div><div class="bar"><i id="bB"></i></div>`;
-  $("#bM").onclick=montrer;if(s.i<6)$("#bS").onclick=()=>aller(s.i+1);
+  bande.innerHTML=`<div class="bande-in">${s.plan?`<strong class="ici">Mon étude</strong>`:`<button class="retour" id="bM"><span>Étape ${s.i+1} sur 7</span> <strong>${esc(e.n)}</strong></button>`}<span class="reste" id="bT"></span>${s.plan?"":`<button class="btn" id="bP">Voir mon plan</button>`}</div><div class="bar"><i id="bB"></i></div>`;
+  if(!s.plan){$("#bM").onclick=montrer;$("#bP").onclick=voirPlan}
   const maj=()=>{if(!active()){majBande();return}
-    const r=s.limite-Date.now(),t=$("#bT");t.textContent=r>0?Math.ceil(r/6e4)+" min":"C'est l'heure de passer à la suite";t.classList.toggle("fini",r<=0);
+    const r=(s.plan?s.fin:s.limite)-Date.now(),t=$("#bT");t.textContent=r>0?(s.plan?"Encore ":"")+Math.ceil(r/6e4)+" min":s.plan?"L'heure et demie est finie":"C'est l'heure de passer à la suite";t.classList.toggle("fini",r<=0);
     $("#bB").style.width=Math.min(100,Math.max(0,(Date.now()-s.debut)/(s.fin-s.debut)*100))+"%"};
   maj();tic=setInterval(maj,5000);
 }
 const page=h=>{app.innerHTML=h;window.scrollTo({top:0});majBande()};
 const suite=t=>`<div class="row"><button class="btn go" id="suite">${t}</button></div>`;
-const brancherSuite=()=>{$("#suite").onclick=()=>aller(P.se.i+1)};
-function montrer(){if(!active()){P.se=null;save();majBande();A.accueil();return}[prepare,demain,pause,()=>monChapitre("c2"),pause,questions,bilan][P.se.i]()}
+const brancherSuite=()=>{$("#suite").onclick=()=>{cocher(P.se.i,true);voirPlan()}};
+const FINI="J'ai fini cette étape";
+function montrer(){if(!active()){if(!recente()){P.se=null;save()}majBande();A.accueil();return}if(P.se.plan){plan();return}[prepare,demain,pause,()=>monChapitre("c2"),pause,questions,bilan][P.se.i]()}
+
+/* ---------- le plan : toute la séance sur une page ---------- */
+const duSoir=()=>(P.se.soir||[]).map(k=>devoirs().find(d=>cle(d)===k)).filter(Boolean);
+function plan(){
+  const s=P.se,l=duSoir(),t=k=>chapDe(s[k])?chapDe(s[k]).titre:"";if(!s.soir){s.soir=devoirs().slice(0,3).map(cle);save();return plan()}
+  const quoi=["Je choisis ce que je fais ce soir et je note ce que j'ai vu en cours.",
+    l.length?"":t("c1")?"Rien pour demain : "+t("c1"):"Rien de noté pour demain : on prend un chapitre d'avance.",
+    "Je me lève, je bois, sans écran.",t("c2")||"L'appli me propose un chapitre, et je peux en changer.","Je me lève, je bois, sans écran.",
+    "Dix questions mélangées.","Je vérifie ce que j'ai fait et je prépare mon sac."];
+  const proch=ETAPES.findIndex((e,i)=>!fait(i));
+  page(`<header><h1>Mon étude</h1><p class="lead">${proch<0?"Tout est fait. Bravo.":"Tout ce que tu as à faire est sur cette page. Coche quand c'est fait, décoche si ce n'est pas fini."}</p></header>
+  <section class="copie"><ol class="deroule">${ETAPES.map((e,i)=>`<li class="${fait(i)?"faite":i===proch?"proch":""}"><input type="checkbox" data-ok="${i}" aria-label="${esc(e.n)}, étape ${i+1} : fait" ${fait(i)?"checked":""}>
+    <div><strong>${i+1}. ${esc(e.n)}</strong> <small>${e.min} min</small>${quoi[i]?`<p>${esc(quoi[i])}</p>`:""}${i===1?l.map((d,k)=>`<label class="dv"><input type="checkbox" data-f="${k}" ${s.faits.includes(cle(d))?"checked":""}> <span><strong>${esc(d.mat)}</strong> ${esc(d.txt)}<small>${d.pour?"Pour "+esc(jour(d.pour)):"Sans date"}</small></span></label>`).join(""):""}</div>
+    <button class="btn ${i===proch?"go":""}" data-va="${i}" aria-label="${fait(i)?"Revoir":"Commencer"} l'étape ${i+1}">${fait(i)?"Revoir":"Commencer"}</button></li>`).join("")}</ol></section>
+  <div class="row"><button class="btn" id="zero">Recommencer au début</button><button class="btn" id="acc">Aller à l'accueil</button></div><div id="sur"></div>`);
+  app.querySelectorAll("[data-va]").forEach(b=>b.onclick=()=>aller(+b.dataset.va));
+  app.querySelectorAll("[data-ok]").forEach(b=>b.onchange=()=>{const i=+b.dataset.ok;cocher(i,b.checked);if(i===1)s.faits=b.checked?l.map(cle):[];save();garder(plan)});
+  app.querySelectorAll("[data-f]").forEach(b=>b.onchange=()=>{const k=cle(l[b.dataset.f]);s.faits=s.faits.filter(x=>x!==k);if(b.checked)s.faits.push(k);cocher(1,l.every(d=>s.faits.includes(cle(d))));garder(plan)});
+  $("#acc").onclick=()=>{A.accueil();majBande()};
+  $("#zero").onclick=()=>{$("#sur").innerHTML=`<section class="copie"><p>Toutes les cases seront décochées et l'heure et demie repart à zéro. Tes devoirs et tes résultats aux questions sont gardés.</p><div class="row"><button class="btn go" id="oui">Oui, recommencer</button><button class="btn" id="non">Non</button></div></section>`;
+    $("#oui").onclick=()=>demarrer({soir:s.soir,vus:s.vus,nouveaux:s.nouveaux});$("#non").onclick=()=>$("#sur").innerHTML="";$("#sur").scrollIntoView({block:"nearest"})};
+}
 
 function ligneDevoir(d,i,s){return `<label class="dv"><input type="checkbox" data-d="${i}" ${s.soir.includes(cle(d))?"checked":""}> <span><strong>${esc(d.mat)}</strong> ${esc(d.txt)}<small>${d.pour?"Pour "+esc(jour(d.pour)):"Sans date"}</small></span></label>`}
 function prepare(){
@@ -178,14 +207,14 @@ function brancherPhotos(m){
 const garder=f=>{const y=scrollY;f();window.scrollTo({top:y})};
 
 function demain(){
-  const s=P.se,l=(s.soir||[]).map(k=>devoirs().find(d=>cle(d)===k)).filter(Boolean);
+  const s=P.se,l=duSoir();
   if(!l.length){monChapitre("c1");return}
   const reste=l.filter(d=>!s.faits.includes(cle(d))),d=reste[0];
   page(`<section class="copie"><h2>${d?"Une chose à la fois":"Tout est fait"}</h2>
    ${d?`<p class="note">${l.length-reste.length+1} sur ${l.length}</p><div class="enonce">${esc(d.mat)} : ${esc(d.txt)}</div><p>Travaille sur ta feuille ou ton cahier. Commence par sortir ce qu'il te faut, puis lis la consigne en entier.</p>
    <div class="row"><button class="btn go" id="fait">C'est fait</button>${reste.length>1?`<button class="btn" id="tard">Plutôt l'autre d'abord</button>`:""}</div>
    <details><summary>Je suis bloqué</summary><ol class="recap"><li>Relis la consigne et entoure le verbe : c'est ce qu'on te demande.</li><li>Cherche dans ton cours l'exemple qui ressemble le plus.</li><li>Écris ce que tu sais déjà, même si c'est incomplet.</li><li>Toujours bloqué au bout de 5 minutes : note ta question pour la poser demain, et passe à la suite.</li></ol></details>`
-   :`<div class="bravo">Tes devoirs sont faits.</div>${suite("Prendre ma pause")}`}</section>`);
+   :`<div class="bravo">Tes devoirs sont faits.</div><p>L'un d'eux n'est pas fini ? Décoche-le dans ton plan.</p>${suite(FINI)}`}</section>`);
   if(!d){brancherSuite();return}
   $("#fait").onclick=()=>{s.faits.push(cle(d));save();demain()};
   if($("#tard"))$("#tard").onclick=()=>{s.soir=[...s.soir.filter(k=>k!==cle(d)),cle(d)];save();demain()};
@@ -200,7 +229,8 @@ function monChapitre(k){
   page(`<section class="copie">${k==="c1"?`<p class="note">Rien à faire pour demain : on prend de l'avance.</p>`:""}<h2>${esc(c.titre)}</h2><p class="note">${esc(c.mat)} · ${pc(c)} % · ${esc(s["pq"+k])}</p>
    <ol class="recap">${c.guide?"<li>L'exercice guidé, une étape après l'autre.</li>":""}<li>Les questions de cours, à voix basse.</li><li>Une série de questions.</li></ol>
    <p class="note">Ta fiche : ${esc(c.fiche)}. Garde-la à côté de toi.</p>
-   <div class="row"><button class="btn go" id="ouvre">Commencer</button><button class="btn" id="autre">Choisir un autre chapitre</button></div></section>`);
+   <div class="row"><button class="btn go" id="ouvre">Commencer</button><button class="btn" id="autre">Choisir un autre chapitre</button><button class="btn" id="suite">${FINI}</button></div></section>`);
+  brancherSuite();
   $("#ouvre").onclick=()=>chapitre(c);
   $("#autre").onclick=()=>{
     page(`<button class="retour" id="ret">← Garder ${esc(c.titre)}</button>${ORDRE.filter(m=>CH.some(x=>x.mat===m)).map(m=>`<section class="mat"><h2>${esc(m)}</h2><div class="choices">${CH.filter(x=>x.mat===m).map(x=>`<button class="choice" data-c="${x.id}">${esc(x.titre)}</button>`).join("")}</div></section>`).join("")}`);
@@ -209,7 +239,8 @@ function monChapitre(k){
 }
 function questions(){
   page(`<section class="copie"><h2>Dix questions mélangées</h2><p>D'abord celles que tu as ratées, puis ton chapitre du soir, puis quelques-unes que tu sais déjà, pour ne pas les oublier.</p>
-   <div class="row"><button class="btn go" id="lance">Commencer les 10 questions</button></div><p class="note">Quand tu as fini, tu peux en refaire dix ou passer au bilan.</p></section>`);
+   <div class="row"><button class="btn go" id="lance">Commencer les 10 questions</button></div><p class="note">Quand tu as fini, tu peux en refaire dix ou passer au bilan.</p><div class="row"><button class="btn" id="suite">${FINI}</button></div></section>`);
+  brancherSuite();
   $("#lance").onclick=()=>quiz({id:"mix",mat:"",titre:"Mélange du soir",fiche:"plusieurs fiches",quiz:serie()},10);
 }
 function texteBilan(){
@@ -269,12 +300,12 @@ function maman(){
 }
 
 /* ---------- l'accueil et l'ouverture ---------- */
-function carte(){const c=controles()[0];return `<section class="copie"><h2>Mon étude d'1 h 30</h2><p>Une étape à la fois : devoirs, pause, chapitre, pause, questions, bilan. Tu n'as rien à organiser.</p>${c?`<p class="enonce">Prochain contrôle ${esc(jour(c.pour))} : ${esc(c.mat)}, ${esc(c.txt)}</p>`:""}<div class="row"><button class="btn go" id="etude">${active()?"Reprendre ma séance":"Commencer ma séance"}</button></div></section>`}
-function brancher(){$("#etude").onclick=()=>active()?montrer():demarrer();$("#pMaman").onclick=maman;majBande()}
+function carte(){const c=controles()[0];return `<section class="copie"><h2>Mon étude d'1 h 30</h2><p>Tout ton travail sur une page : devoirs, pause, chapitre, pause, questions, bilan. Tu coches, et tu peux revenir en arrière.</p>${c?`<p class="enonce">Prochain contrôle ${esc(jour(c.pour))} : ${esc(c.mat)}, ${esc(c.txt)}</p>`:""}<div class="row"><button class="btn go" id="etude">${active()?"Reprendre ma séance":"Commencer ma séance"}</button>${!active()&&recente()?`<button class="btn" id="rouvre">Rouvrir la séance terminée</button>`:""}</div></section>`}
+function brancher(){$("#etude").onclick=()=>active()?montrer():demarrer();if($("#rouvre"))$("#rouvre").onclick=()=>{P.se.close=false;voirPlan()};$("#pMaman").onclick=maman;majBande()}
 function ouvrir(){
   if(location.hash==="#maman"){maman();return}
   if(location.hash.startsWith("#d=")){const r=decoder(location.hash);if(r){recevoir(r);if(active()&&P.se.i===0)P.se.soir=null}sansHash()}
-  if(!P.se&&P.dv.length){P.dv=P.dv.filter(d=>!d.pour||dans(d.pour)>=-7);save()}
+  if(!active()&&P.dv.length){P.dv=P.dv.filter(d=>!d.pour||dans(d.pour)>=-7);save()}
   active()?montrer():A.accueil();
 }
 window.addEventListener("hashchange",()=>{if(/^#(maman$|d=)/.test(location.hash))ouvrir()});
